@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calibrate and deploy · Docs · HSRLab</title><meta name="description" content="How to measure your own HSR, fit and judge a candidate simulator profile on held-out data, move a policy toward a robot through explicit gates, and report reproducibility."><meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14181c" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"><meta property="og:title" content="Calibrate and deploy · Docs · HSRLab"><meta property="og:description" content="How to measure your own HSR, fit and judge a candidate simulator profile on held-out data, move a policy toward a robot through explicit gates, and report reproducibility."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_slug_.DRPFg9tk.css">
+<style>.docs{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding-top:40px;padding-bottom:64px}.dnav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:.9rem}.dnav input{width:100%;margin:6px 0 12px;padding:8px 10px;font:inherit;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}.dnav ul{list-style:none;margin:6px 0 16px;padding:0}.dnav li a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--rule);color:var(--ink-2);text-decoration:none}.dnav li a[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:600}.dres{border:1px solid var(--rule);padding:6px 10px}.dres small{display:block;color:var(--ink-2)}.dbody{min-width:0;max-width:78ch}.dbody h1{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:8px 0 24px}.docprose h2{margin:40px 0 12px;font-size:1.3rem}.docprose h3{margin:28px 0 8px;font-size:1.05rem}.docprose pre{overflow-x:auto;padding:14px 16px;background:var(--paper-2);border:1px solid var(--rule);font:.82rem/1.5 var(--mono)}.docprose code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}.docprose pre code{overflow-wrap:normal}.docprose p,.docprose li{overflow-wrap:anywhere}.docprose td,.docprose th{overflow-wrap:normal;min-width:5.5rem;vertical-align:top}.docprose svg{max-width:100%;height:auto}.docprose img{max-width:100%}.docprose table{display:block;overflow-x:auto}.docprose .unv{color:var(--accent-ink);font:500 .7rem var(--mono)}.pn{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:16px;border-top:1px solid var(--rule)}@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr);gap:20px}.dnav{position:static;max-height:none}}
+</style></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="top"> <div class="wrap"> <a class="brand" href="/">HSR<b>Lab</b></a> <nav aria-label="Main"> <a href="/benchmark">Benchmark</a><a href="/tasks">Tasks</a><a href="/results">Results</a><a href="/reproducibility">Reproducibility</a><a href="/docs/overview" aria-current="page">Docs</a><a href="/community">Community</a> </nav> <a class="gh" href="https://github.com/hsr-lab/hsrlab">GitHub ↗</a> </div> </header> <main id="main"> <div class="wrap docs"> <aside class="dnav" aria-label="Documentation"> <label class="label" for="dq">Search the docs</label> <input id="dq" type="search" placeholder="e.g. calibrate, HSRX, reset stream" autocomplete="off" data-index="/docs/search.json"> <ul id="dres" class="dres" hidden></ul> <div class="grp"><span class="label">Start</span> <ul><li><a href="/docs/overview">Overview</a></li><li><a href="/docs/quickstart">Quickstart</a></li></ul> </div><div class="grp"><span class="label">Use</span> <ul><li><a href="/docs/tasks">Tasks</a></li><li><a href="/docs/protocol-and-results">Protocol and results</a></li></ul> </div><div class="grp"><span class="label">Build</span> <ul><li><a href="/docs/make-things">Make things</a></li></ul> </div><div class="grp"><span class="label">Improve</span> <ul><li><a href="/docs/calibrate-and-deploy" aria-current="page">Calibrate and deploy</a></li><li><a href="/docs/contributing">Contributing</a></li></ul> </div><div class="grp"><span class="label">Reference</span> <ul><li><a href="/docs/faq-and-limits">FAQ and limits</a></li></ul> </div> </aside> <article class="dbody"> <p class="label">Docs · written from the repository at v0.2-dev <span class="mono">280f606</span></p> <h1>Calibrate and deploy</h1> <div class="prose docprose"><p>This page describes methods. It does not give robot connection details, and it does not reproduce Toyota’s manuals. For anything about your robot’s software, power-on, e-stop or controllers, use Toyota’s official HSR documentation, available to HSR members.</p>
+<p>No result numbers are quoted here. Study results are on the <a href="../../results/">Results page</a>.</p>
+<h2 id="1-calibrating-the-simulator-against-your-own-hsr">1. Calibrating the simulator against your own HSR</h2>
+<h3 id="what-calibrated-means-in-hsrlab">What “calibrated” means in HSRLab</h3>
+<p>A calibrated profile is a simulator robot profile whose parameters were fitted to measurements from a real robot and then checked on recordings the fit never saw. HSRLab ships one: <code>hsrb-calibrated-arm-v1</code> (<code>docs/robot/calibrated_hsrb.md</code>). It is a calibrated arm, not a calibrated robot.</p>
+<table>
+<thead>
+<tr>
+<th>Calibrated against held-out data from one HSR-B</th>
+<th>Not calibrated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>arm_lift, arm_roll, arm_flex, wrist_flex (drive, speed ceiling, and the robot’s own arm-controller path)</td>
+<td>wrist_roll, gripper force, base, torso dynamics, head and cameras</td>
+</tr>
+</tbody>
+</table>
+<p>The card also lists behaviours the profile does not reproduce, and what to assume instead: the simulated arm sags under gravity where the real one does not, joint friction is zero, reported joint velocity can spike under contact, and a fast wrist_flex start drags wrist_roll on the real robot. Do not gate safety on simulated joint velocity.</p>
+<p>The profile is valid only inside the ranges that were tested (bare hand, no payload, stated postures and speeds, one robot). Outside them the card calls the parameters an extrapolation, not hardware-validated.</p>
+<h3 id="the-pipeline">The pipeline</h3>
+<p><code>docs/calibration/README.md</code> fixes the order. The order matters because the held-out split is decided before fitting.</p>
+<ol>
+<li><strong>Measure on the robot</strong> with a script from <code>scripts/hardware/</code> (each writes a dated JSON under <code>data/hardware/</code>).</li>
+<li><strong>Record the dataset</strong>: robot, subsystem, script, sha256, and whether it is <code>fit</code> or <code>heldout</code> (<code>source/hsrlab/hsrlab/calibration/datasets.py</code>; <code>verify</code> rechecks the hash of the file).</li>
+<li><strong>Replay in simulation and fit</strong>: studies live in <code>experiments/real_sim/</code>, reusable fitting code in <code>hsrlab/calibration/&#x3C;subsystem>/</code>.</li>
+<li><strong>Validate on held-out data</strong> that the fit never saw.</li>
+<li><strong>Propose a candidate profile</strong> in <code>source/hsrlab/hsrlab/profiles/candidates/</code>, named <code>hsrb-candidate-&#x3C;slug></code>.</li>
+<li><strong>Decide.</strong> A promoted candidate becomes a new profile identity. <code>physical-v1</code> and <code>physical-v1.1</code> are never edited (see <a href="../contributing/">Contributing</a>).</li>
+</ol>
+<h3 id="how-a-candidate-is-judged">How a candidate is judged</h3>
+<p>The unit of judgement is a trajectory replay. Take a real recorded command sequence, feed the same commands to the simulator, and compare the simulated joint trajectory with the recorded one. The card reports the median trajectory error per joint on the held-out trials, next to the same replay on the uncalibrated parent profile. The timing of the response (when the joint reaches 50 % and 90 % of its move) is checked as well, not only the final position.</p>
+<p>Three rules keep this honest:</p>
+<ul>
+<li>A held-out dataset is never used in a fit. The split is a field of the dataset record.</li>
+<li>The released profile is replayed again and compared with the published held-out result. <code>tests/calibration/test_release_calarm.py</code> does this with a stated tolerance, and <code>tests/test_hsrb_calibrated_arm_v1.py</code> pins the card, the registry and the licence check.</li>
+<li>The machine-readable card <code>configs/robot/hsrb_calibrated_arm_v1.yaml</code> must equal the code and the promoted candidate. Tests enforce that.</li>
+</ul>
+<p>For your own robot, expect to retrain. The calibrated arm responds more slowly and with lower speed ceilings than the uncalibrated parent, so a policy trained on the parent is a transfer evaluation, not a baseline (<code>docs/policy_compatibility.md</code>).</p>
+<h3 id="measuring-your-own-robot">Measuring your own robot</h3>
+<p><code>docs/hardware_measurement_protocol.md</code> describes five short base recordings that replace the simulator’s remaining guesses with measurements: forward step (speed ceiling and acceleration), stop (how far the base carries), pure lateral motion, pure yaw, and command latency. Each produces one CSV with fixed column names, logged as fast as the interface allows.</p>
+<p>The safety conditions it sets are the same ones you should apply to anything you record:</p>
+<ul>
+<li>A clear floor with nothing fragile nearby. Two of the steps drive the base at its ceiling or deliberately measure how far it fails to stop.</li>
+<li>The arm stowed and the gripper empty. None of the five steps needs manipulation, and an extended arm adds risk for no benefit.</li>
+<li>Someone at the e-stop for every run.</li>
+<li>The operator and the date are recorded. A measured value without them has no provenance.</li>
+<li>If a run behaves unexpectedly, stop and write down what happened. Several steps exist to test a prediction that could be wrong.</li>
+</ul>
+<p>Then analyse offline. No simulator or GPU is needed:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">python3</span><span style="color:#9ECBFF"> scripts/analyse_hardware_logs.py</span><span style="color:#79B8FF"> --selftest</span><span style="color:#6A737D">        # check the derivations against synthetic logs</span></span>
+<span class="line"><span style="color:#B392F0">python3</span><span style="color:#9ECBFF"> scripts/analyse_hardware_logs.py</span><span style="color:#79B8FF"> --run</span><span style="color:#9ECBFF"> outputs/hardware/</span><span style="color:#F97583">&#x3C;</span><span style="color:#9ECBFF">dat</span><span style="color:#E1E4E8">e</span><span style="color:#F97583">></span><span style="color:#9ECBFF">/</span></span></code></pre>
+<p>It prints each measured quantity beside the simulation’s current assumption and flags a disagreement above 15 %.</p>
+<p>Two cautions from the calibration index. The existing measurement scripts were written for one robot software stack, so check each one against your robot variant before running it. And the data recorded on one HSR variant must be labelled as that variant: HSRLab’s frozen profiles are built on the HSR-B 4S description, and <code>docs/calibration/README.md</code> records which dataset came from which variant.</p>
+<p>What is not covered: the base protocol does not measure an arm force or torque ceiling. The protocol says that has to come from the robot’s rated limits and be enforced in the controller, and it is a prerequisite for a manipulation trial.</p>
+<h2 id="2-sim-to-real-deployment-as-a-method">2. Sim-to-real deployment as a method</h2>
+<p>HSRLab does not claim a deployed learned policy. Read the Reach deployment record on the <a href="../../results/">Results page</a> for what has and has not been done.</p>
+<h3 id="the-gate-sequence">The gate sequence</h3>
+<p>A policy earns each step before the next one is considered. The site’s deployment funnel shows the same order.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>trained -> nominal success -> PRT qualification (T1-T8) -> L3 hardware qualification -> robot</span></span></code></pre>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>What it asks</th>
+<th>Where it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nominal success</td>
+<td>Does the policy complete the task on the evaluation distribution under the pinned protocol?</td>
+<td>simulation</td>
+</tr>
+<tr>
+<td>PRT qualification, T1 to T8</td>
+<td>Is the successful behaviour also safe and stable: commanded and measured speeds, floor contact, action chatter, speed-limit riding, post-success stability, dependence on the safety projection, joint limits?</td>
+<td>simulation</td>
+</tr>
+<tr>
+<td>L3 hardware qualification</td>
+<td>Does it still pass the speed checks when held to the real robot’s operational speed limits, on a fresh held-out goal set, with zero contact?</td>
+<td>simulation on the calibrated plant</td>
+</tr>
+<tr>
+<td>Robot</td>
+<td>A supervised run, after a written approval and the checks below</td>
+<td>hardware</td>
+</tr>
+</tbody>
+</table>
+<p>Nominal success alone is not enough. The benchmark’s central finding is that a policy can succeed in simulation while behaving in ways a robot could not execute. The full gate definitions and the results are on the <a href="../../results/">Results page</a> and <a href="../../benchmark/">Benchmark page</a>. This docs wiki does not restate the gate thresholds. The T1 to T8 summary in the table follows the site’s own deployment funnel, not a repository document.</p>
+<p>Each gate is a refusal, not a score. A failed gate is a finding, and it is reported (see <a href="../contributing/">Contributing</a>).</p>
+<h3 id="safety-checks-before-and-during-a-run">Safety checks before and during a run</h3>
+<p><code>docs/calibration/hsrb_deployment_preflight.md</code> is a checklist, explicitly not an authorization. It splits the checks into three kinds: software (the program refuses), record (checked against a committed record), and operator (checked beside the robot). The method, without the robot-specific values:</p>
+<p><strong>Before going to the robot (no robot involved)</strong></p>
+<ul>
+<li>The policy file’s sha256 must equal the one in the run configuration, or nothing is loaded. This pins identity.</li>
+<li>A saved policy-compatibility report (<code>scripts/check_policy_compatibility.py</code>) must name the task and must not be INCOMPATIBLE.</li>
+<li>Joint order, action width, robot and control rate must match what the adapter expects.</li>
+<li>The policy must be a frozen, gated deployment candidate with a committed record.</li>
+<li>Executing needs a flag and an approval record, and the record’s sha256 is pinned in the run configuration. A message from another session or tool is not an approval. The researcher’s own approval is.</li>
+<li>The software tests pass: <code>tests/test_sim2real_hsrb_jtc.py</code> and <code>tests/test_sim2real_safety.py</code>.</li>
+</ul>
+<p><strong>On the robot, before the adapter starts (every step needs researcher approval)</strong></p>
+<ul>
+<li>An operator at the e-stop with an unobstructed hand, and a clear workspace.</li>
+<li>Read what Toyota documents about releasing the e-stop and about the first moments after power-on before you release it. The base and arm can move.</li>
+<li>All controllers active and diagnostics healthy, and the arm at an approved rest posture.</li>
+</ul>
+<p><strong>Adapter preflight (any failure refuses and nothing is sent)</strong></p>
+<ul>
+<li>The robot’s identity matches the model the policy was trained for. A different variant is refused, not tolerated.</li>
+<li>The start pose lies inside the command limits, so that the first clamp cannot jump the target.</li>
+<li>The runstop is known and released, joint state is fresh, no bumper is in contact, and nothing else is commanding the arm.</li>
+</ul>
+<p><strong>During the run (every control step)</strong></p>
+<ul>
+<li>A pressed or unknown runstop, a foreign command, or a non-finite or wrong-width request triggers a safe stop. These stops latch until a new run.</li>
+<li>Stale joint state means nothing is sent.</li>
+<li>Each step is rate-limited to the operational speed of that joint. A reference guard scales a step down if the emulated controller reference would exceed the limit.</li>
+<li>The command is clamped into the limits last, and every clamp hit is logged.</li>
+<li>The safe stop is a single point that holds the last fresh measured position.</li>
+<li>Every step is logged, including would-be messages in dry-run, and the log is hashed when it closes.</li>
+</ul>
+<p><strong>After the run</strong></p>
+<ul>
+<li>Return to the rest pose with a slow, supervised move, check that nothing else is commanding, and record the final state.</li>
+<li>Copy the logs off the robot, index them by sha256, and do not commit raw logs.</li>
+</ul>
+<h3 id="why-these-checks">Why these checks</h3>
+<ul>
+<li><strong>Hashes everywhere</strong>: a policy that is not the file you qualified is not the policy you qualified.</li>
+<li><strong>Refuse, do not repair</strong>: a wrong robot variant or an out-of-range start pose is a setup mistake. Silently continuing would turn it into a motion.</li>
+<li><strong>Rate limit, reference guard and clamp</strong>: a policy’s raw output is not a trajectory. The robot’s own controller follows an interpolated reference, so the guard checks the reference, not the raw command.</li>
+<li><strong>Latched stops</strong>: after a stop, the robot’s own behaviour may keep servos on. The adapter must not resume by itself.</li>
+<li><strong>Operator at the e-stop</strong>: software can refuse. Only a person can see the room.</li>
+</ul>
+<h3 id="what-the-adapter-does-and-does-not-do">What the adapter does and does not do</h3>
+<p>The adapter, <code>hsrlab.sim2real.hsrb_jtc</code> (<code>source/hsrlab/hsrlab/sim2real/hsrb_jtc.py</code>), builds a trajectory-controller command from a policy action, with <code>verify_run_config</code> and <code>verify_execute_approval</code> as the two identity checks. The Reach path has a dry-run script, <code>scripts/hardware/hsrb_reach_dryrun.py</code>, which has no execute option by design: it never creates a publisher. A separate script exists for execution (<code>scripts/hardware/hsrb_reach_execute.py</code>) so that the approval check cannot be bypassed from the dry-run tool.</p>
+<p>Navigation and MobilePickPlace use an abstract planar base and are not sim-to-real validated. No calibrated profile exists for them.</p>
+<h2 id="3-reproducibility-reports-and-cross-machine-checks">3. Reproducibility reports and cross-machine checks</h2>
+<h3 id="the-rule">The rule</h3>
+<p>An evaluation is bit-reproducible on one machine under fixed parameters. A difference between two evaluations on the same machine is a configuration difference, and you should chase it as one (<code>docs/research_protocol.md</code>, “Reproducibility”).</p>
+<p>Across machines it is more subtle (<code>docs/cross_machine_reproducibility.md</code>):</p>
+<ul>
+<li>Contact-free Reach replays almost exactly across two machines.</li>
+<li>Contact-rich tasks resample rather than replay: early terminations happen at different times, so each machine sees a different sample of episodes from the same distribution. Grasp showed sensitivity, not a measured bias.</li>
+<li>PickPlace is the cautionary case. An evaluation of one checkpoint differed between two machines by more than sampling noise, and the document traces it to the platform’s contact resolution. “Not biased” was established for Grasp and does not carry over.</li>
+<li>Headline numbers therefore come from one reference machine pinned in <code>configs/reference_platform.yaml</code>, with a cross-machine table beside them. Numbers from different machines are never mixed in one table.</li>
+<li>Per training seed, 100 episodes give roughly a plus or minus 0.10 interval on a difference. Finer claims need more episodes or seeds.</li>
+</ul>
+<h3 id="what-to-run">What to run</h3>
+<p>Reproduce the paper’s evaluations on the reference machine from a clean clone (<code>docs/reproduce.md</code>). No training is involved. Every evaluation is listed in <code>configs/paper_evaluations.yaml</code>.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">python3</span><span style="color:#9ECBFF"> scripts/reproduce_paper.py</span><span style="color:#9ECBFF"> plan</span><span style="color:#79B8FF"> --verify</span><span style="color:#79B8FF"> --write-packs</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">di</span><span style="color:#E1E4E8">r</span><span style="color:#F97583">></span><span style="color:#6A737D">    # hash every checkpoint, write job packs</span></span>
+<span class="line"><span style="color:#B392F0">python3</span><span style="color:#9ECBFF"> scripts/reproduce_paper.py</span><span style="color:#9ECBFF"> check</span><span style="color:#6A737D">                                # compare results with recorded values</span></span></code></pre>
+<p><code>--protocol paper-v0.1</code> makes <code>scripts/evaluate.py</code> refuse to start unless the run matches the pinned protocol: 100 episodes, 16 envs, seed 1000, an evaluation id, the right gripper decision, a clean tree and the reference machine. Other useful options are <code>--select</code> and <code>--seeds</code> (for <code>plan</code>, <code>check</code> and <code>fetch-checkpoints</code>), <code>plan --skip-done</code>, <code>check --require-complete</code> and <code>check --against &#x3C;dir></code>.</p>
+<p><code>check</code> prints one status per seed. <strong>EXACT</strong> is the bar for a seed recorded on the reference machine from a clean tree. <strong>DIFFERS</strong> means something changed, and the document says the change must be named by commit before the number is used. “Close” is not a reproduction. <strong>MISSING</strong> and <strong>REFUSED</strong> (a result that fails a protocol check) are the other statuses.</p>
+<p>On your own machine, compare two result directories:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">python3</span><span style="color:#9ECBFF"> scripts/compare_cross_machine.py</span><span style="color:#79B8FF"> --a</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">reference_result_di</span><span style="color:#E1E4E8">r</span><span style="color:#F97583">></span><span style="color:#79B8FF"> --b</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">your_result_di</span><span style="color:#E1E4E8">r</span><span style="color:#F97583">></span><span style="color:#79B8FF"> --out</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">fil</span><span style="color:#E1E4E8">e</span><span style="color:#F97583">></span></span></code></pre>
+<p>Both <code>scripts/collect_evaluations.py</code> and <code>scripts/compare_cross_machine.py</code> refuse to aggregate across gripper decisions (and across protocols) unless you pass an override that is documented as being for inspection only.</p>
+<h3 id="what-to-report">What to report</h3>
+<p>From <code>docs/research_protocol.md</code> and <code>docs/benchmark_registry.md</code>:</p>
+<ul>
+<li>The commit, with a clean tree. <code>--allow_dirty</code> never produces a reportable number.</li>
+<li>The task id, plant version and HSRLab tag, plus the checkpoint sha256.</li>
+<li>The gripper decision (<code>sampled</code> or <code>deterministic</code>), stated, never mixed in one table.</li>
+<li>At least 3 training seeds, at least 100 evaluation episodes per seed at a seed disjoint from training, and the sample SD across seeds (not a standard error).</li>
+<li>The distribution, not only the mean: success, final-error percentiles, and <code>still_placed</code> beside <code>success</code> for PickPlace and MobilePickPlace.</li>
+<li>The platform block from <code>results.json</code> (CPU, GPU and driver, Isaac Sim and Isaac Lab versions, PyTorch and CUDA). If it differs from the reference platform, say so. Such a result is listed as unverified, not rejected.</li>
+</ul>
+<p>A good reproducibility report says: what you ran (commands and commit), what you got per seed, and for each seed whether it was EXACT, DIFFERS or REFUSED. For a DIFFERS, say what you changed relative to the reference. Send it by the route in <a href="../contributing/">Contributing</a>.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="../contributing/">Contributing</a>: how to submit results, reproducibility reports and bug reports.</li>
+<li><a href="../faq-and-limits/">FAQ and limits</a>: what the profiles do not model, and licensing.</li>
+<li><a href="../../results/">Results</a>: the deployment funnel and the closed studies behind it.</li>
+</ul></div> <nav class="pn" aria-label="Previous and next"> <a href="/docs/make-things">← Make things</a> <a href="/docs/contributing">Contributing →</a> </nav> </article> </div> <script>
+    (function () {
+      var q = document.getElementById("dq"), res = document.getElementById("dres"), idx = null;
+      if (!q) return;
+      function load(cb) { if (idx) return cb(); fetch(q.dataset.index).then(function (r) { return r.json(); }).then(function (j) { idx = j; cb(); }).catch(function () { idx = []; cb(); }); }
+      q.addEventListener("input", function () {
+        var t = q.value.trim().toLowerCase();
+        if (t.length < 2) { res.hidden = true; res.innerHTML = ""; return; }
+        load(function () {
+          var words = t.split(/\s+/), hits = idx.map(function (d) {
+            var h = (d.title + " " + d.text).toLowerCase(), s = 0;
+            for (var k = 0; k < words.length; k++) { if (h.indexOf(words[k]) < 0) return null; s += (d.title.toLowerCase().indexOf(words[k]) >= 0 ? 5 : 1); }
+            var p = h.indexOf(words[0]); return { d: d, s: s, ex: d.text.substr(Math.max(0, p - 50), 120) };
+          }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 8);
+          res.innerHTML = hits.length ? hits.map(function (h) { var a = document.createElement("a"); a.href = h.d.url; a.textContent = h.d.title; var li = document.createElement("li"); li.appendChild(a); var s = document.createElement("small"); s.textContent = h.ex; li.appendChild(s); return li.outerHTML; }).join("") : "<li><small>No page matches.</small></li>";
+          res.hidden = false;
+        });
+      });
+    })();
+  </script> </main> <footer> <div class="wrap"> <div> <strong>HSRLab</strong><br> A Reproducible Learning Benchmark for the Toyota Human Support Robot.<br> <span class="label">Research infrastructure</span><br> <span class="label">Site content checked against v0.2-dev 280f606</span> </div> <div> <span class="label">Project</span> <ul> <li><a href="https://github.com/hsr-lab/hsrlab">Repository</a></li> <li><a href="/docs/overview">Documentation</a></li> <li><a href="/docs/faq-and-limits">Known limitations</a></li> <li><a href="/community">Contribute</a></li> </ul> </div> <div> <span class="label">Licence and contact</span> <ul> <li>Apache-2.0 (source code only; Toyota assets are not redistributed)</li> <li><a href="mailto:ranulfo@tohoku.ac.jp">ranulfo@tohoku.ac.jp</a></li> </ul> </div> </div> </footer> </body></html> 

@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Make things · Docs · HSRLab</title><meta name="description" content="How to add a task, a baseline, a robot profile or a simulator backend to HSRLab without changing frozen definitions, with the MuJoCo second-simulator study as the worked example."><meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14181c" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"><meta property="og:title" content="Make things · Docs · HSRLab"><meta property="og:description" content="How to add a task, a baseline, a robot profile or a simulator backend to HSRLab without changing frozen definitions, with the MuJoCo second-simulator study as the worked example."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_slug_.DRPFg9tk.css">
+<style>.docs{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding-top:40px;padding-bottom:64px}.dnav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:.9rem}.dnav input{width:100%;margin:6px 0 12px;padding:8px 10px;font:inherit;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}.dnav ul{list-style:none;margin:6px 0 16px;padding:0}.dnav li a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--rule);color:var(--ink-2);text-decoration:none}.dnav li a[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:600}.dres{border:1px solid var(--rule);padding:6px 10px}.dres small{display:block;color:var(--ink-2)}.dbody{min-width:0;max-width:78ch}.dbody h1{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:8px 0 24px}.docprose h2{margin:40px 0 12px;font-size:1.3rem}.docprose h3{margin:28px 0 8px;font-size:1.05rem}.docprose pre{overflow-x:auto;padding:14px 16px;background:var(--paper-2);border:1px solid var(--rule);font:.82rem/1.5 var(--mono)}.docprose code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}.docprose pre code{overflow-wrap:normal}.docprose p,.docprose li{overflow-wrap:anywhere}.docprose td,.docprose th{overflow-wrap:normal;min-width:5.5rem;vertical-align:top}.docprose svg{max-width:100%;height:auto}.docprose img{max-width:100%}.docprose table{display:block;overflow-x:auto}.docprose .unv{color:var(--accent-ink);font:500 .7rem var(--mono)}.pn{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:16px;border-top:1px solid var(--rule)}@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr);gap:20px}.dnav{position:static;max-height:none}}
+</style></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="top"> <div class="wrap"> <a class="brand" href="/">HSR<b>Lab</b></a> <nav aria-label="Main"> <a href="/benchmark">Benchmark</a><a href="/tasks">Tasks</a><a href="/results">Results</a><a href="/reproducibility">Reproducibility</a><a href="/docs/overview" aria-current="page">Docs</a><a href="/community">Community</a> </nav> <a class="gh" href="https://github.com/hsr-lab/hsrlab">GitHub ↗</a> </div> </header> <main id="main"> <div class="wrap docs"> <aside class="dnav" aria-label="Documentation"> <label class="label" for="dq">Search the docs</label> <input id="dq" type="search" placeholder="e.g. calibrate, HSRX, reset stream" autocomplete="off" data-index="/docs/search.json"> <ul id="dres" class="dres" hidden></ul> <div class="grp"><span class="label">Start</span> <ul><li><a href="/docs/overview">Overview</a></li><li><a href="/docs/quickstart">Quickstart</a></li></ul> </div><div class="grp"><span class="label">Use</span> <ul><li><a href="/docs/tasks">Tasks</a></li><li><a href="/docs/protocol-and-results">Protocol and results</a></li></ul> </div><div class="grp"><span class="label">Build</span> <ul><li><a href="/docs/make-things" aria-current="page">Make things</a></li></ul> </div><div class="grp"><span class="label">Improve</span> <ul><li><a href="/docs/calibrate-and-deploy">Calibrate and deploy</a></li><li><a href="/docs/contributing">Contributing</a></li></ul> </div><div class="grp"><span class="label">Reference</span> <ul><li><a href="/docs/faq-and-limits">FAQ and limits</a></li></ul> </div> </aside> <article class="dbody"> <p class="label">Docs · written from the repository at v0.2-dev <span class="mono">280f606</span></p> <h1>Make things</h1> <div class="prose docprose"><p>HSRLab is a benchmark, so the first rule of extending it is about what you must not touch. This page states that rule, then gives one recipe each for a task, a baseline, a robot profile and a simulator backend. It ends with the MuJoCo study as a complete worked example, including its negative results.</p>
+<p>All of it is simulation-side work. Nothing here involves running a real robot.</p>
+<h2 id="ground-rules">Ground rules</h2>
+<h3 id="frozen-definitions-are-never-changed-in-place">Frozen definitions are never changed in place</h3>
+<p>Release v0.1 (git tag <code>v0.1</code>) fixed task ids, success criteria, rewards, robot profiles, protocols and recorded results. They are identified by fingerprints (<code>configs/v01_task_fingerprints.json</code>, <code>configs/task_fingerprints_v0_2_dev.json</code>) and by checkpoint sha256. If you think one is wrong, the answer is a <strong>new version</strong>, not an edit:</p>
+<ul>
+<li>A task id is <code>HSR-&#x3C;Task>-v&#x3C;N></code>. N increases when a change alters the observations, actions, success criterion, terminations, reset distribution, task-relevant robot physics or evaluation distribution. Learner-side changes (rewards, hyper-parameters, network, curricula that the evaluator strips) do not bump it (<code>docs/benchmark_registry.md</code>, section 2.2).</li>
+<li>Robot profiles (<code>benchmark-v0</code>, <code>physical-v1</code>, <code>physical-v1.1</code>, <code>hsrb-calibrated-arm-v1</code>) are frozen identities declared once in <code>source/hsrlab/hsrlab/profiles/identities.py</code>. A change creates a new identity.</li>
+<li>A plant change never relabels old numbers. A checkpoint run on another plant is a new entry, never reported under the original name (<code>docs/research_protocol.md</code>).</li>
+<li>Difficulty tiers and scenario manifests are not part of an id’s definition. They are part of the result identity instead.</li>
+<li>A non-discriminative metric is marked <code>not_rankable</code>. Its threshold is never moved to make it discriminate (<code>docs/benchmark/specification.md</code>, section 5.4a).</li>
+</ul>
+<p><code>source/hsrlab/hsrlab/mdp/</code> is also treated as frozen: every v0.1 config references it by module path, so new MDP terms go in your experiment directory (<code>experiments/README.md</code>).</p>
+<h3 id="where-new-work-goes">Where new work goes</h3>
+<table>
+<thead>
+<tr>
+<th>what</th>
+<th>where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>an experiment, diagnostic or scripted-controller study</td>
+<td><code>experiments/&#x3C;family>/&#x3C;YYYY-MM-DD>-&#x3C;slug>/</code> with <code>&#x3C;family></code> one of <code>reach</code>, <code>grasp</code>, <code>pickplace</code>, <code>navigation</code>, <code>mobile_pickplace</code></td>
+</tr>
+<tr>
+<td>a sim-versus-hardware study (replay, fitting, held-out validation)</td>
+<td><code>experiments/real_sim/&#x3C;YYYY-MM-DD>-&#x3C;slug>/</code>; reusable code in <code>source/hsrlab/hsrlab/calibration/</code></td>
+</tr>
+<tr>
+<td>tests</td>
+<td><code>tests/tasks/&#x3C;family>/test_*.py</code> for a family, <code>tests/calibration/</code> for calibration, <code>tests/mujoco/</code> for the MuJoCo backend</td>
+</tr>
+<tr>
+<td>results, videos, checkpoints</td>
+<td><code>outputs/</code> or <code>experiments/&#x3C;dir>/outputs/</code>, both git-ignored, never committed</td>
+</tr>
+</tbody>
+</table>
+<p>Each experiment directory holds its pre-registration <code>PLAN.md</code>, its code and its result summary (<code>RESULTS.md</code>). Experiment code imports <code>hsrlab</code>; <code>hsrlab</code> never imports from experiments. Scripts add <code>source/hsrlab</code> to <code>sys.path</code> and run through <code>./hsrlab.sh -p</code> (<code>experiments/README.md</code>).</p>
+<p>Test modules are collected by <code>tests/run_all.sh</code>, each in its own process, because Isaac Sim allows one <code>SimulationContext</code> per process. Prefer pure tests that need no simulator, and say so in the docstring when a test does need one (<code>tests/tasks/README.md</code>).</p>
+<h3 id="experimental-ids-use-the-hsrx--prefix">Experimental ids use the <code>HSRX-</code> prefix</h3>
+<p>The <code>HSR-</code> namespace is the benchmark’s. It is fingerprinted, and new ids there are a maintainer decision. Your variants are registered <strong>at run time, from the experiment’s own script</strong>, under an <code>HSRX-&#x3C;Family>-...</code> id (<code>experiments/README.md</code>). The ids are not in the package, so importing <code>hsrlab</code> never creates them. A real example, from <code>experiments/grasp/2026-11-15-grasp-clear/clear_tasks.py</code>:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> gymnasium </span><span style="color:#F97583">as</span><span style="color:#E1E4E8"> gym</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">tid </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "HSRX-&#x3C;Family>-&#x3C;Name>-Play-v0-dev"</span><span style="color:#6A737D">  # placeholder; real ids follow the same HSRX- pattern</span></span>
+<span class="line"><span style="color:#F97583">if</span><span style="color:#E1E4E8"> tid </span><span style="color:#F97583">not</span><span style="color:#F97583"> in</span><span style="color:#E1E4E8"> gym.registry:</span></span>
+<span class="line"><span style="color:#E1E4E8">    parent </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> gym.registry[base_id]            </span><span style="color:#6A737D"># an existing registered id</span></span>
+<span class="line"><span style="color:#E1E4E8">    gym.register(</span><span style="color:#FFAB70">id</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">tid, </span><span style="color:#FFAB70">entry_point</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"isaaclab.envs:ManagerBasedRLEnv"</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">disable_env_checker</span><span style="color:#F97583">=</span><span style="color:#79B8FF">True</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">                 kwargs</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#9ECBFF">"env_cfg_entry_point"</span><span style="color:#E1E4E8">: </span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF">{__name__}</span><span style="color:#9ECBFF">:ClearDX05Cfg"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                         "rsl_rl_cfg_entry_point"</span><span style="color:#E1E4E8">: parent.kwargs[</span><span style="color:#9ECBFF">"rsl_rl_cfg_entry_point"</span><span style="color:#E1E4E8">]})</span></span></code></pre>
+<p>The variant is a subclass of an existing env config with a small, stated change; it reuses the parent’s agent config.</p>
+<h3 id="pre-register-before-you-produce-a-number">Pre-register before you produce a number</h3>
+<p>Before running anything that produces a number, commit a <code>PLAN.md</code> that fixes the question, the method, the decision rule and the stop condition (<code>experiments/README.md</code>). For fitting studies it must also fix the fit / held-out split and the acceptance criterion before any fitting (<code>experiments/real_sim/README.md</code>). Then:</p>
+<ul>
+<li>Never report a number that a run did not produce. State the commit, the seed count and the plant (<code>docs/research_protocol.md</code>).</li>
+<li>Evaluate separately from training, with at least 3 training seeds and 100 episodes per seed at a seed disjoint from training.</li>
+<li>Report an inconclusive or negative outcome as the result. Do not move the threshold, the held-out set or the success definition after seeing the data.</li>
+</ul>
+<h3 id="never-commit-assets-checkpoints-or-raw-outputs">Never commit assets, checkpoints or raw outputs</h3>
+<p>Toyota’s HSR meshes and description are licensed (the meshes CC BY-NC-ND 4.0) and are never redistributed by the repository. Obtain them legitimately with <code>scripts/setup_hsr_assets.py</code>, which fetches and converts the description into git-ignored directories (<code>docs/assets_and_licenses.md</code>). Do not commit them, <code>third_party/</code>, checkpoints, videos or generated model files.</p>
+<h2 id="add-a-task">Add a task</h2>
+<p>A task is a manager-based Isaac Lab environment: a <code>@configclass</code> env config (scene, observations, actions, rewards, terminations, commands, events) plus an agent config, registered under a Gym id. <code>docs/architecture.md</code> explains why the manager workflow is used: each reward term is separately weighted and logged, so an ablation is a config edit.</p>
+<ol>
+<li><strong>Start as an experiment.</strong> Subclass an existing env config in <code>experiments/&#x3C;family>/&#x3C;date>-&#x3C;slug>/</code> and register it as <code>HSRX-...</code> as shown above. Pre-register it. This is where almost all task work should live.</li>
+<li><strong>Keep the two observation groups.</strong> <code>policy</code> holds only what a real HSR can measure; <code>privileged</code> holds simulator ground truth for the critic. A term in <code>policy</code> needs a sensor behind it (<code>docs/architecture.md</code>).</li>
+<li><strong>Pin the success criterion in one place.</strong> The trainer and the evaluator must read the same constants, otherwise results measure a criterion the policy was not optimising. Existing tasks import their thresholds from the task config into the evaluator (<code>docs/benchmark_registry.md</code>, section 3).</li>
+<li><strong>Use Hydra overrides for ablations.</strong> Any config field can be overridden from the command line; named variants are <code>@configclass</code> subclasses with their own ids (<code>docs/architecture.md</code>).</li>
+<li><strong>Test it</strong> in <code>tests/tasks/&#x3C;family>/</code>.</li>
+<li><strong>Make it public only by proposal.</strong> A task becomes part of the benchmark when the maintainers register it under an <code>HSR-</code> id and list it in <code>docs/benchmark_registry.md</code>: “the benchmark is the ids listed there and nothing else”. Open an issue describing the task, its success criterion and the evidence it behaves.</li>
+</ol>
+<p>The registration pattern for a maintainer-registered id is <code>gym.register</code> in the family’s task package, for example <code>source/hsrlab/hsrlab/tasks/manager_based/reach/__init__.py</code>. It sets <code>env_cfg_entry_point</code> and <code>rsl_rl_cfg_entry_point</code>. A <code>-Play-</code> variant (fewer envs, evaluation settings) is registered beside the training id, and the evaluator scores the Play id.</p>
+<p>To enter the manifest benchmark, a task family also needs a plug-in and data files (<code>docs/benchmark/quickstart.md</code>, “Adding a task family”):</p>
+<ul>
+<li>one <code>FamilyPlugin</code> subclass in <code>source/hsrlab/hsrlab/benchmark/families.py</code>, registered with <code>@register</code>. It declares the family’s identity, safe_success components, row fields and Isaac hooks. The acceptance test is <code>tests/test_bench_families.py</code>. A family without a plug-in raises <code>FamilyNotImplemented</code>;</li>
+<li>a scenario manifest <code>benchmark_sets/&#x3C;manifest>.json</code> and its frozen scenario-floor file <code>benchmark_sets/&#x3C;manifest>.floor.json</code>, bound to the manifest sha256. A manifest that scores safe_success without a floor file is invalid (<code>E-COMPONENTS</code>).</li>
+</ul>
+<p>Because <code>benchmark/families.py</code> participates in recorded fingerprints, treat a new family as a coordinated change with the maintainers, not a drive-by edit.</p>
+<h2 id="add-a-baseline-or-policy">Add a baseline or policy</h2>
+<p>There are two kinds, and they have different homes.</p>
+<p><strong>A learned policy.</strong></p>
+<ol>
+<li>
+<p>Train with the CLI, using the benchmark fidelity so that the agent config matches the standard evaluation id:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> train</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> Reach</span><span style="color:#79B8FF"> --fidelity</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#79B8FF"> --seed</span><span style="color:#79B8FF"> 42</span><span style="color:#79B8FF"> --run_name</span><span style="color:#9ECBFF"> s42</span><span style="color:#79B8FF"> --headless</span></span></code></pre>
+<p>Training is Isaac Lab’s own rsl_rl trainer behind a thin wrapper, so checkpointing, logging, <code>--resume</code> and Hydra overrides all work (<code>docs/architecture.md</code>). You may change rewards and PPO hyper-parameters. Changing network shapes, observations or actions makes the checkpoint unloadable by the benchmark runner.</p>
+</li>
+<li>
+<p>Check that the checkpoint fits the target: <code>bin/hsrlab compat --task Reach --fidelity benchmark --checkpoint &#x3C;model.pt></code>. It compares structure (can the network run?) and dynamics (is it the plant it was trained on?) and prints the result class the number must be quoted under (<code>docs/policy_compatibility.md</code>).</p>
+</li>
+<li>
+<p>Train at least 3 seeds, then enter the manifest benchmark and the leaderboard as described in <a href="../protocol-and-results/">Protocol and results</a>. Declare your checkpoint-selection rule.</p>
+</li>
+</ol>
+<p>Only rsl_rl <code>OnPolicyRunner</code> checkpoints are accepted by the manifest benchmark today. Checkpoints from skrl, rl_games, Stable-Baselines3 or plain PyTorch, and external scripted controllers, are not supported yet. Other libraries are therefore not a documented route.</p>
+<p><strong>A scripted reference.</strong> The scripted references (<code>ScriptedPickPlace</code>, <code>ReachDriver</code>, <code>GraspDriver</code>) are run through the family’s plug-in in <code>source/hsrlab/hsrlab/benchmark/families.py</code> (<code>bin/hsrlab benchmark --task &#x3C;Family> --scripted</code>). A new scripted controller for an existing family starts in <code>experiments/&#x3C;family>/</code> as an experiment. Adding it as a benchmark reference is a maintainer decision.</p>
+<p><strong>Frozen baselines.</strong> The checkpoints behind the v0.1 figures are identified by sha256 in <code>configs/frozen_baselines.yaml</code>. They are not in git and are not redistributed; <code>tests/test_baseline_consistency.py</code> keeps the registry and the docs in step. Do not edit the entries to add yours.</p>
+<h2 id="add-a-robot-or-physical-profile">Add a robot or physical profile</h2>
+<p>A profile is the simulated plant a number was measured on. Existing identities: <code>benchmark-v0</code>, <code>physical-v1</code>, <code>physical-v1.1</code>, <code>hsrb-calibrated-arm-v1</code>, plus the derived stress track (<code>source/hsrlab/hsrlab/profiles/identities.py</code>). They are frozen. Evidence for the physical-v1 corrections is recorded in <code>configs/robot/hsr_physical_v1_provenance.yaml</code> and <code>docs/physical_profile.md</code>.</p>
+<p>New or fitted profiles enter as <strong>candidates</strong> (<code>source/hsrlab/hsrlab/profiles/candidates/__init__.py</code>), through this pipeline (<code>docs/calibration/README.md</code>):</p>
+<ol>
+<li><strong>Measure.</strong> Follow <code>docs/hardware_measurement_protocol.md</code>. The measurement scripts and data are not part of this site; this page describes the method only. Every dataset records the robot (HSR variants differ, so the variant is recorded), the subsystem, the script, the sha256 and whether it is for fitting or held-out use (<code>source/hsrlab/hsrlab/calibration/datasets.py</code>).</li>
+<li><strong>Replay and fit</strong> in simulation, in <code>experiments/real_sim/&#x3C;date>-&#x3C;slug>/</code>, with the fit / held-out split and the acceptance bar fixed in <code>PLAN.md</code> before any fitting.</li>
+<li><strong>Validate on held-out data that the fit never saw.</strong> A candidate cannot reach <code>heldout-validated</code> if its held-out data overlaps its fit data (enforced by <code>validate</code>).</li>
+<li><strong>Propose a candidate.</strong> A candidate is a <code>CandidateProfile</code>: a name <code>hsrb-candidate-&#x3C;slug></code>, a frozen <code>base_profile</code>, a status, and one <code>ParameterChange</code> per altered parameter, each carrying its <code>Evidence</code> (fit datasets, held-out datasets, measurement scripts, method). <code>validate</code> lists every rule it breaks. Statuses run <code>proposed</code>, <code>fitted</code>, <code>heldout-validated</code>, then <code>promoted</code> or <code>rejected</code>.</li>
+<li><strong>Promotion creates a new identity.</strong> A candidate never edits or renames a frozen profile, never takes a frozen name, and gets no public Gym id or track by itself. Promotion is a maintainer decision and produces a new identity (<code>promoted_to</code>).</li>
+</ol>
+<p>The calibrated arm is the one profile that completed this path. Four of five arm joints (arm_lift, arm_roll, arm_flex, wrist_flex) were calibrated against one real HSR-B and validated on held-out data. wrist_roll, the gripper, the base and the torso dynamics are not calibrated. It is “a calibrated arm, not a calibrated robot” (<code>docs/robot/calibrated_hsrb.md</code>).</p>
+<p>How a profile is applied to a task is also pinned down. <code>apply_physical_v1(env_cfg)</code> mutates the config in place, tags <code>env_cfg.robot_profile</code>, and refuses to run twice or on an unexpected parent (<code>docs/physical_profile.md</code>). A profile that lacks the tag reads as <code>benchmark-v0</code>.</p>
+<p>Add physical parameters as measured, not as guessed. Where a quantity is unknown, say so. Physical-v1 deliberately leaves grip force unencoded because it is unknown, and says so (<code>docs/physical_profile.md</code>).</p>
+<h2 id="add-a-simulator-backend-the-mujoco-study">Add a simulator backend: the MuJoCo study</h2>
+<p>HSRLab’s tasks run on Isaac Lab / PhysX. The repository contains one second-simulator study, a MuJoCo model of the HSR-B arm. It is the worked example for adding a backend, and the main lesson is how to do it without overclaiming.</p>
+<p><strong>Status, stated plainly.</strong> It is simulation only. It is a <strong>development candidate</strong>, not a released profile, not part of release v0.2.0, and not used by any benchmark track. Its profile, <code>hsrb-calibrated-arm-mujoco-v1-dev</code>, <strong>does not pass</strong>: 3 of 4 calibrated arm joints reach the acceptance bar and arm_lift does not. Promotion would be the researchers’ decision. The record is <code>docs/mujoco_profile.md</code>.</p>
+<h3 id="step-1-a-separate-package-that-never-imports-the-simulator-it-replaces">Step 1: a separate package that never imports the simulator it replaces</h3>
+<p>The backend lives in <code>source/hsrlab_mujoco/</code>, outside <code>source/hsrlab/</code>. It has no dependency on Isaac, <code>omni</code> or <code>pxr</code> (a test asserts it), and reuses HSRLab’s command path and calibration code by loading them by path, byte-identical (also tested). A second backend should be isolated the same way, so that a disagreement between simulators cannot come from shared code.</p>
+<h3 id="step-2-build-the-model-from-the-licensed-source-and-do-not-commit-it">Step 2: build the model from the licensed source, and do not commit it</h3>
+<p>The model is generated from the locally generated HSR-B URDF into a generated <code>hsrb_arm.xml</code> under <code>source/hsrlab_mujoco/</code>. Toyota’s description is licensed, so the generated model is git-ignored and only the build script and a sha256 record (<code>model_record.json</code>) are committed.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># &#x3C;Isaac env python> is the Python of the Isaac environment, which ships MuJoCo 3.8.0</span></span>
+<span class="line"><span style="color:#E1E4E8">PYTHONPATH</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">source/hsrlab_mujoco</span><span style="color:#E1E4E8"> &#x3C;Isaac env python> -B -m hsrlab_mujoco.build_model   # build, check against model_record.json</span></span>
+<span class="line"><span style="color:#E1E4E8">&#x3C;Isaac </span><span style="color:#9ECBFF">env</span><span style="color:#9ECBFF"> pytho</span><span style="color:#E1E4E8">n</span><span style="color:#F97583">></span><span style="color:#79B8FF"> -B</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> pytest</span><span style="color:#79B8FF"> -q</span><span style="color:#9ECBFF"> tests/mujoco</span></span></code></pre>
+<p>Model scope: 6 degrees of freedom (arm_lift, arm_flex, arm_roll, wrist_flex, wrist_roll, torso_lift), with the base, wheels, head and gripper welded at the Isaac home pose, and no collision geometry. It therefore cannot run contact tasks.</p>
+<h3 id="step-3-match-the-physics-laws-then-fit-only-what-is-measurable">Step 3: match the physics laws, then fit only what is measurable</h3>
+<p>The actuator is a position law <code>kp(u - q) - kv * dq</code> that mirrors the PhysX implicit drive, with Isaac’s effort limits and a velocity ceiling analogous to <code>velocity_limit_sim</code>. The integrator is <code>implicitfast</code> at a 1/4800 s step. Only <code>kv</code> (as a ratio to <code>kp</code>) and the servo delay are fitted per calibrated joint; <code>kp</code>, the speed ceilings and the zero-friction assumption are fixed.</p>
+<h3 id="step-4-pre-register-the-fit-the-split-and-the-bar">Step 4: pre-register the fit, the split and the bar</h3>
+<p>The Phase A plan (<code>experiments/real_sim/2026-11-20-mujoco-calarm/PLAN.md</code>) fixed, before the held-out read:</p>
+<ul>
+<li>the split: each earlier Isaac study’s own fit trials versus the release held-out trials, sha256-pinned in <code>cases_manifest.json</code>;</li>
+<li>the fitter: a deterministic grid plus refinement that minimises the median trajectory RMSE, the metric the Isaac studies used;</li>
+<li>the bar: held-out median at most 1.25 times the published Isaac value;</li>
+<li>two baselines: the released Isaac card copied naively (<code>isaac-copy</code>) and a physical-v1.1 analogue.</li>
+</ul>
+<p>The fit was frozen, then the held-out set was read once.</p>
+<h3 id="step-5-report-the-outcome-as-it-came-out">Step 5: report the outcome as it came out</h3>
+<table>
+<thead>
+<tr>
+<th>joint</th>
+<th>result against the bar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>arm_roll, arm_flex, wrist_flex</td>
+<td>CALIBRATED</td>
+</tr>
+<tr>
+<td>arm_lift</td>
+<td>NOT CALIBRATED</td>
+</tr>
+</tbody>
+</table>
+<p>Three findings follow, each recorded rather than hidden:</p>
+<ul>
+<li><strong>Phase A failed on arm_lift</strong>, so the profile does not pass. No change was made after the held-out read.</li>
+<li><strong>A follow-up study</strong> (<code>experiments/real_sim/2026-11-20-mujoco-armlift-v2/</code>) tried four model families for arm_lift (armature, servo stiffness, Coulomb friction with gravity feed-forward, and a combination). The best one improved on v1 but still did not meet the bar on a fresh held-out set. The <code>v2-dev</code> profile is NOT CALIBRATED too.</li>
+<li><strong>Cross-simulator comparison.</strong> <code>experiments/real_sim/2026-11-20-mujoco-reach-compare/</code> ran the same Reach harness through both plants. One of its pre-registered gates (the controller port, G2) fails. The cause was localised to a deterministic input difference on the Isaac side (a float32 goal computed through world coordinates), not to a porting bug. The decision on it is the maintainers’, and the gap is carried as a line on every number from that study. The later cross-simulation environment (<code>experiments/real_sim/2026-11-24-mujoco-xsim/</code>, <code>hsrlab_mujoco.xsim_reach</code>) is labelled “DISAGREES on T2B and paired final error”: the two simulators agree on success, completion time and the L3 verdict, and disagree on peak joint speed and on paired final error. Carried gaps: arm_lift is not calibrated, an open Isaac-side end-effector offset is not explained, and there are no contacts. For numbers see <code>docs/mujoco_profile.md</code>.</li>
+</ul>
+<h3 id="what-the-example-teaches">What the example teaches</h3>
+<ul>
+<li>Fix the split, the bar and the baselines in a committed plan before fitting.</li>
+<li>Read the held-out set once.</li>
+<li>Report the failing joint as failing, and carry the known gap next to every downstream number instead of fixing it by loosening a gate.</li>
+<li>Keep the backend in its own package, label it a development candidate, and leave promotion to a separate decision.</li>
+</ul>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="../protocol-and-results/">Protocol and results</a> to evaluate and submit what you build.</li>
+<li><a href="../../reproducibility/">Reproducibility</a> for what to expect when a number is re-run on another machine.</li>
+<li><a href="../../community/">Community</a> for how to contact the maintainers and propose a change.</li>
+</ul></div> <nav class="pn" aria-label="Previous and next"> <a href="/docs/protocol-and-results">← Protocol and results</a> <a href="/docs/calibrate-and-deploy">Calibrate and deploy →</a> </nav> </article> </div> <script>
+    (function () {
+      var q = document.getElementById("dq"), res = document.getElementById("dres"), idx = null;
+      if (!q) return;
+      function load(cb) { if (idx) return cb(); fetch(q.dataset.index).then(function (r) { return r.json(); }).then(function (j) { idx = j; cb(); }).catch(function () { idx = []; cb(); }); }
+      q.addEventListener("input", function () {
+        var t = q.value.trim().toLowerCase();
+        if (t.length < 2) { res.hidden = true; res.innerHTML = ""; return; }
+        load(function () {
+          var words = t.split(/\s+/), hits = idx.map(function (d) {
+            var h = (d.title + " " + d.text).toLowerCase(), s = 0;
+            for (var k = 0; k < words.length; k++) { if (h.indexOf(words[k]) < 0) return null; s += (d.title.toLowerCase().indexOf(words[k]) >= 0 ? 5 : 1); }
+            var p = h.indexOf(words[0]); return { d: d, s: s, ex: d.text.substr(Math.max(0, p - 50), 120) };
+          }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 8);
+          res.innerHTML = hits.length ? hits.map(function (h) { var a = document.createElement("a"); a.href = h.d.url; a.textContent = h.d.title; var li = document.createElement("li"); li.appendChild(a); var s = document.createElement("small"); s.textContent = h.ex; li.appendChild(s); return li.outerHTML; }).join("") : "<li><small>No page matches.</small></li>";
+          res.hidden = false;
+        });
+      });
+    })();
+  </script> </main> <footer> <div class="wrap"> <div> <strong>HSRLab</strong><br> A Reproducible Learning Benchmark for the Toyota Human Support Robot.<br> <span class="label">Research infrastructure</span><br> <span class="label">Site content checked against v0.2-dev 280f606</span> </div> <div> <span class="label">Project</span> <ul> <li><a href="https://github.com/hsr-lab/hsrlab">Repository</a></li> <li><a href="/docs/overview">Documentation</a></li> <li><a href="/docs/faq-and-limits">Known limitations</a></li> <li><a href="/community">Contribute</a></li> </ul> </div> <div> <span class="label">Licence and contact</span> <ul> <li>Apache-2.0 (source code only; Toyota assets are not redistributed)</li> <li><a href="mailto:ranulfo@tohoku.ac.jp">ranulfo@tohoku.ac.jp</a></li> </ul> </div> </div> </footer> </body></html> 

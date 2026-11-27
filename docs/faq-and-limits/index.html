@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FAQ and limits · Docs · HSRLab</title><meta name="description" content="Known limitations of the simulator, the profiles and the benchmark, the licensing boundary, and short answers to common questions, each with its source."><meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14181c" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"><meta property="og:title" content="FAQ and limits · Docs · HSRLab"><meta property="og:description" content="Known limitations of the simulator, the profiles and the benchmark, the licensing boundary, and short answers to common questions, each with its source."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_slug_.DRPFg9tk.css">
+<style>.docs{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding-top:40px;padding-bottom:64px}.dnav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:.9rem}.dnav input{width:100%;margin:6px 0 12px;padding:8px 10px;font:inherit;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}.dnav ul{list-style:none;margin:6px 0 16px;padding:0}.dnav li a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--rule);color:var(--ink-2);text-decoration:none}.dnav li a[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:600}.dres{border:1px solid var(--rule);padding:6px 10px}.dres small{display:block;color:var(--ink-2)}.dbody{min-width:0;max-width:78ch}.dbody h1{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:8px 0 24px}.docprose h2{margin:40px 0 12px;font-size:1.3rem}.docprose h3{margin:28px 0 8px;font-size:1.05rem}.docprose pre{overflow-x:auto;padding:14px 16px;background:var(--paper-2);border:1px solid var(--rule);font:.82rem/1.5 var(--mono)}.docprose code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}.docprose pre code{overflow-wrap:normal}.docprose p,.docprose li{overflow-wrap:anywhere}.docprose td,.docprose th{overflow-wrap:normal;min-width:5.5rem;vertical-align:top}.docprose svg{max-width:100%;height:auto}.docprose img{max-width:100%}.docprose table{display:block;overflow-x:auto}.docprose .unv{color:var(--accent-ink);font:500 .7rem var(--mono)}.pn{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:16px;border-top:1px solid var(--rule)}@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr);gap:20px}.dnav{position:static;max-height:none}}
+</style></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="top"> <div class="wrap"> <a class="brand" href="/">HSR<b>Lab</b></a> <nav aria-label="Main"> <a href="/benchmark">Benchmark</a><a href="/tasks">Tasks</a><a href="/results">Results</a><a href="/reproducibility">Reproducibility</a><a href="/docs/overview" aria-current="page">Docs</a><a href="/community">Community</a> </nav> <a class="gh" href="https://github.com/hsr-lab/hsrlab">GitHub ↗</a> </div> </header> <main id="main"> <div class="wrap docs"> <aside class="dnav" aria-label="Documentation"> <label class="label" for="dq">Search the docs</label> <input id="dq" type="search" placeholder="e.g. calibrate, HSRX, reset stream" autocomplete="off" data-index="/docs/search.json"> <ul id="dres" class="dres" hidden></ul> <div class="grp"><span class="label">Start</span> <ul><li><a href="/docs/overview">Overview</a></li><li><a href="/docs/quickstart">Quickstart</a></li></ul> </div><div class="grp"><span class="label">Use</span> <ul><li><a href="/docs/tasks">Tasks</a></li><li><a href="/docs/protocol-and-results">Protocol and results</a></li></ul> </div><div class="grp"><span class="label">Build</span> <ul><li><a href="/docs/make-things">Make things</a></li></ul> </div><div class="grp"><span class="label">Improve</span> <ul><li><a href="/docs/calibrate-and-deploy">Calibrate and deploy</a></li><li><a href="/docs/contributing">Contributing</a></li></ul> </div><div class="grp"><span class="label">Reference</span> <ul><li><a href="/docs/faq-and-limits" aria-current="page">FAQ and limits</a></li></ul> </div> </aside> <article class="dbody"> <p class="label">Docs · written from the repository at v0.2-dev <span class="mono">280f606</span></p> <h1>FAQ and limits</h1> <div class="prose docprose"><p>Sources are the repository documents at the pinned ref (v0.2-dev, <code>280f606</code>). <code>docs/known_issues.md</code> is long, dated per entry, and mixes open, refuted and resolved items. This page takes the user-relevant, public-safe ones and does not copy the rest. Read an entry’s own date and status before relying on it.</p>
+<h2 id="1-known-limitations">1. Known limitations</h2>
+<h3 id="the-simulated-robot-is-an-hsr-b-with-an-abstract-base-for-two-tasks">The simulated robot is an HSR-B, with an abstract base for two tasks</h3>
+<ul>
+<li>The simulator assets are generated from Toyota’s HSR-B 4S description. Plant variants of another HSR model exist for some v0.1 evaluations, and data from different HSR variants is labelled by variant in <code>docs/calibration/README.md</code> and <code>docs/benchmark_registry.md</code> (section 2.2). Check which variant you own before reading a number as transferable (<code>docs/known_issues.md</code>, N22).</li>
+<li>Navigation and MobilePickPlace use an abstract planar base. They are not sim-to-real validated, and the calibrated profile does not cover them (<code>docs/robot/calibrated_hsrb.md</code>, <code>docs/benchmark_registry.md</code> section 2.2).</li>
+<li>That base is omnidirectional with a bounded heading. The real base is a steerable drive that is instantaneously holonomic, so the abstraction’s error is mainly the cost of changing direction. The heading is also bounded at plus or minus pi from the reset heading (N9, N10).</li>
+<li>The base speed limits used by the mobile tasks are conservative placeholders, not measured HSR limits, until measured (N8). <code>docs/hardware_measurement_protocol.md</code> describes the measurement.</li>
+</ul>
+<h3 id="the-v01-benchmark-is-reproducible-not-hardware-faithful">The v0.1 benchmark is reproducible, not hardware-faithful</h3>
+<ul>
+<li>In v0.1 the converted asset carries an arm_lift speed limit that is a unit error, so arm_lift has no effective ceiling. The canonical <code>-v0</code> ids are kept unchanged because results are recorded against them. <code>-v1</code> variants hold arm_lift to the vendor’s 0.2 m/s as transfer evaluations. The README states that no v0.1 PickPlace figure is physically executable (N45, <code>docs/release_v0.1.md</code>).</li>
+<li>v0.1 results carry a class (<code>canonical</code>, <code>ablation</code>, <code>historical</code>, <code>physical-fidelity-only</code>, <code>abstract-only</code>) defined in <code>docs/benchmark_registry.md</code>. Read the class before comparing.</li>
+<li>The Grasp scripted validator and the frozen Grasp baseline carry recorded caveats: the validator’s aim point was never derived (N-GV), and the frozen headline was scored before a reset fix and is kept beside the current-code figure (N43).</li>
+</ul>
+<h3 id="physics-fidelity">Physics fidelity</h3>
+<ul>
+<li>Gripper–object contact forces read far higher than a real HSR gripper produces. The grasp still works, but the forces are not realistic and should not set any threshold (N4).</li>
+<li>Grasp lifts the object far past its criterion, and the Grasp base drifts a little during an episode, while PickPlace and MobilePickPlace hold the base (N7, N12).</li>
+<li>Fixed-base PickPlace has a small dexterous region, so its transports are short (N5). MobilePickPlace is the task for longer ones. Its own limits are recorded in N18.</li>
+<li>Isaac Lab’s logged Reach <code>Metrics/success_rate</code> and <code>position_error</code> measure to the wrist, not the palm that the reward and the evaluator use. Training curves understate Reach success. Use <code>scripts/evaluate.py</code> (N3).</li>
+<li>Scripted validation cannot find reward loopholes it was not written to test. Policies are rolled out and audited after training (N16).</li>
+</ul>
+<h3 id="the-calibrated-profile">The calibrated profile</h3>
+<p><code>hsrb-calibrated-arm-v1</code> is valid for four arm joints on one HSR-B, inside the tested ranges, with the bare hand. The card lists what is not modelled: wrist_roll timing, gripper force, the base, torso dynamics, the static gravity sag, friction, wrist coupling, and head and camera. <code>docs/robot/calibrated_hsrb.md</code> section 5 gives the assumption to make for each. Navigation and MobilePickPlace have no calibrated id.</p>
+<h3 id="reproducibility">Reproducibility</h3>
+<ul>
+<li>One machine replays bit for bit. Across machines, contact-free Reach replays almost exactly and contact-rich tasks resample. PickPlace showed a gap that is not explained by resampling (<code>docs/cross_machine_reproducibility.md</code>).</li>
+<li>Training outcome for a given seed does not reproduce across machines. Evaluating a fixed checkpoint does transfer (N14). Compare against same-machine controls.</li>
+<li>Reference-platform results are pinned in <code>configs/reference_platform.yaml</code>. A result from another platform is listed as unverified.</li>
+</ul>
+<h3 id="deployment">Deployment</h3>
+<p>HSRLab provides a deployment adapter and a checklist, not a deployed policy. The checklist is explicitly not an authorization, and every on-robot step needs the researcher’s approval (<code>docs/calibration/hsrb_deployment_preflight.md</code>). See <a href="../calibrate-and-deploy/">Calibrate and deploy</a>.</p>
+<h3 id="what-is-not-implemented">What is not implemented</h3>
+<ul>
+<li>Dataset adapters are not implemented (<code>README.md</code>).</li>
+<li>The 0.2.0-dev manifest runner exists only for the standard track, medium tier, for PickPlace, Reach and Grasp. Any other family, track or tier exits with “no manifest runner yet”. The physical manifest runner is not implemented (<code>docs/tracks/physical.md</code>).</li>
+<li>Safety thresholds in the 0.2.0-dev benchmark are provisional, so <code>safe_success</code> is published as provisional. On the standard track for PickPlace and Grasp it is <code>not_rankable</code>, because a clearance condition is already violated at the initial states (README, specification section 5.4a).</li>
+</ul>
+<h2 id="2-licensing">2. Licensing</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Licence</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HSRLab source code</td>
+<td>Apache-2.0</td>
+<td><code>LICENSE</code></td>
+</tr>
+<tr>
+<td><code>hsr_description</code> (URDF, xacro), fetched on demand</td>
+<td>The Clear BSD License, from Toyota Motor Corporation</td>
+<td><code>docs/assets_and_licenses.md</code></td>
+</tr>
+<tr>
+<td><code>hsr_meshes</code> (meshes, textures), fetched on demand</td>
+<td>CC BY-NC-ND 4.0</td>
+<td><code>docs/assets_and_licenses.md</code></td>
+</tr>
+<tr>
+<td>Calibration traces released with v0.2.0</td>
+<td>CC BY 4.0, a release asset, not in git</td>
+<td><code>docs/robot/calibrated_hsrb.md</code> section 7</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>No Toyota asset is redistributed</strong>, and nothing generated from one. The patched URDF and the converted USD are generated locally and git-ignored, because they embed the mesh geometry. Do not commit them or attach them to a paper artifact.</li>
+<li>Academic and research use falls within the meshes’ NonCommercial grant. Commercial use needs Toyota’s permission, separately from HSRLab’s licence, which covers only its own source.</li>
+<li>If you publish work using the assets, credit Toyota Motor Corporation and Toyota Research Institute, say the meshes are CC BY-NC-ND 4.0, and say HSRLab modifies the URDF, not the meshes.</li>
+<li>A few files inherited from Isaac Lab’s tooling (the root <code>pyproject.toml</code>, <code>source/hsrlab/setup.py</code>) carry that project’s BSD-3-Clause header. The HSRLab package files carry Apache-2.0.</li>
+<li>The vendor speed ceilings in the calibrated profile are numbers read from the tested robot, stated with provenance. No vendor file is shipped. Toyota’s manuals are members-only and are not copied into this repository or this site.</li>
+</ul>
+<h2 id="3-faq">3. FAQ</h2>
+<h3 id="can-i-run-it-without-the-toyota-assets">Can I run it without the Toyota assets?</h3>
+<p>No. The robot model is built from Toyota’s description and meshes, which <code>scripts/setup_hsr_assets.py</code> fetches and converts locally. The licence terms are in section 2. <code>docs/assets_and_licenses.md</code> names a clean-room collision-primitive model as the redistributable alternative and treats it as something to keep alive, not as something HSRLab ships. Some things run without the simulator: <code>bin/hsrlab list</code>, <code>bin/hsrlab validate-result</code>, and the pure-Python tests such as <code>tests/test_hsrb_calibrated_arm_v1.py</code> (<code>docs/benchmark/quickstart.md</code>, section 6).</p>
+<h3 id="can-i-run-it-on-a-machine-without-an-nvidia-gpu">Can I run it on a machine without an NVIDIA GPU?</h3>
+<p>The stated requirements are Linux, an NVIDIA GPU, Isaac Sim 6.0, Isaac Lab 3.0 (release <code>v3.0.0-beta2</code>), Python 3.12, PyTorch 2.10 and rsl-rl-lib 5.0.1 (<code>README.md</code>). No other configuration is documented.</p>
+<h3 id="is-there-a-real-robot-result">Is there a real-robot result?</h3>
+<p>See the <a href="../../results/">Results page</a>. This wiki does not state a deployment status. The release notes state that no learned policy has been run on the robot.</p>
+<h3 id="why-is-there-no-single-score">Why is there no single score?</h3>
+<p>The benchmark reports a vector of metrics (success, <code>still_placed</code>, a provisional <code>safe_success</code> with its components, completion time, motion efficiency) and never a composite. Efficiency metrics are descriptive and never weighted. The specification lists what is never aggregated: success with safe_success, results across tracks, profiles, gripper decisions, benchmark versions or manifests, and scripted references with learned entries (<code>docs/benchmark/specification.md</code>, sections 6 and 10). The point is that a policy can succeed and still be unsafe, and one number would hide which.</p>
+<h3 id="why-does-a-high-success-rate-not-mean-the-policy-could-run-on-a-robot">Why does a high success rate not mean the policy could run on a robot?</h3>
+<p>Success is measured by the task’s criterion. Physical acceptability is a separate check (speed limits, contact, joint limits). The v0.2.0 release notes state this about their own Grasp reference: task success is reproduced, but the policies are not physically acceptable. That is the benchmark’s central point. See the <a href="../../benchmark/">Benchmark page</a>.</p>
+<h3 id="why-do-two-machines-give-different-numbers-for-the-same-checkpoint">Why do two machines give different numbers for the same checkpoint?</h3>
+<p>Contact-rich tasks do not replay episode for episode across machines, because early terminations happen at different times and the random draws shift. See section 1 and <code>docs/cross_machine_reproducibility.md</code>. Compare within a platform, and state the platform.</p>
+<h3 id="should-i-use-the-v01-numbers-or-the-v02-dev-manifest-numbers">Should I use the v0.1 numbers or the v0.2-dev manifest numbers?</h3>
+<p>Neither mixes with the other. The v0.1 figures are measured on a task’s own reset stream under <code>paper-v0.1</code>. The manifest benchmark uses protocol <code>bench-0.2.0-dev</code> on a fixed list of initial states. They are reported, not reconciled (<code>docs/benchmark/quickstart.md</code>, <code>README.md</code>).</p>
+<h3 id="which-profile-should-i-use">Which profile should I use?</h3>
+<p><code>benchmark</code> (profile <code>benchmark-v0</code>) to compare with the published v0.1 numbers. <code>physical</code> (<code>physical-v1</code>) for evidence-backed corrections. <code>stress</code> for perturbation tests. <code>calibrated</code> (<code>hsrb-calibrated-arm-v1</code>) for Reach, Grasp and PickPlace on a calibrated HSR-B arm. <code>physical</code> and <code>stress</code> runs are labelled experimental (<code>README.md</code>, <code>docs/robot/calibrated_hsrb.md</code>).</p>
+<h3 id="can-i-get-the-pretrained-checkpoints">Can I get the pretrained checkpoints?</h3>
+<p>They are not in git and not redistributed. Each is identified by sha256 in <code>configs/pretrained_checkpoints.yaml</code>. To obtain one, open an issue on the repository that cites the sha256 (<code>docs/benchmark/quickstart.md</code>, section 7).</p>
+<h3 id="how-do-i-report-a-bug-or-submit-a-result">How do I report a bug or submit a result?</h3>
+<p>See <a href="../contributing/">Contributing</a>. The contact for anything else is <code>ranulfo@tohoku.ac.jp</code>.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="../calibrate-and-deploy/">Calibrate and deploy</a>: how to calibrate your own robot and what the gates are.</li>
+<li><a href="../contributing/">Contributing</a>: the rules and the submission routes.</li>
+<li><a href="../../results/">Results</a>: what has been measured, including the negative results.</li>
+</ul></div> <nav class="pn" aria-label="Previous and next"> <a href="/docs/contributing">← Contributing</a> <span></span> </nav> </article> </div> <script>
+    (function () {
+      var q = document.getElementById("dq"), res = document.getElementById("dres"), idx = null;
+      if (!q) return;
+      function load(cb) { if (idx) return cb(); fetch(q.dataset.index).then(function (r) { return r.json(); }).then(function (j) { idx = j; cb(); }).catch(function () { idx = []; cb(); }); }
+      q.addEventListener("input", function () {
+        var t = q.value.trim().toLowerCase();
+        if (t.length < 2) { res.hidden = true; res.innerHTML = ""; return; }
+        load(function () {
+          var words = t.split(/\s+/), hits = idx.map(function (d) {
+            var h = (d.title + " " + d.text).toLowerCase(), s = 0;
+            for (var k = 0; k < words.length; k++) { if (h.indexOf(words[k]) < 0) return null; s += (d.title.toLowerCase().indexOf(words[k]) >= 0 ? 5 : 1); }
+            var p = h.indexOf(words[0]); return { d: d, s: s, ex: d.text.substr(Math.max(0, p - 50), 120) };
+          }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 8);
+          res.innerHTML = hits.length ? hits.map(function (h) { var a = document.createElement("a"); a.href = h.d.url; a.textContent = h.d.title; var li = document.createElement("li"); li.appendChild(a); var s = document.createElement("small"); s.textContent = h.ex; li.appendChild(s); return li.outerHTML; }).join("") : "<li><small>No page matches.</small></li>";
+          res.hidden = false;
+        });
+      });
+    })();
+  </script> </main> <footer> <div class="wrap"> <div> <strong>HSRLab</strong><br> A Reproducible Learning Benchmark for the Toyota Human Support Robot.<br> <span class="label">Research infrastructure</span><br> <span class="label">Site content checked against v0.2-dev 280f606</span> </div> <div> <span class="label">Project</span> <ul> <li><a href="https://github.com/hsr-lab/hsrlab">Repository</a></li> <li><a href="/docs/overview">Documentation</a></li> <li><a href="/docs/faq-and-limits">Known limitations</a></li> <li><a href="/community">Contribute</a></li> </ul> </div> <div> <span class="label">Licence and contact</span> <ul> <li>Apache-2.0 (source code only; Toyota assets are not redistributed)</li> <li><a href="mailto:ranulfo@tohoku.ac.jp">ranulfo@tohoku.ac.jp</a></li> </ul> </div> </div> </footer> </body></html> 

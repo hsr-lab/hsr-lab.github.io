@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quickstart · Docs · HSRLab</title><meta name="description" content="Requirements, install, the Toyota asset step, and the first hsrlab commands (list, train, evaluate, play)."><meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14181c" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"><meta property="og:title" content="Quickstart · Docs · HSRLab"><meta property="og:description" content="Requirements, install, the Toyota asset step, and the first hsrlab commands (list, train, evaluate, play)."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_slug_.DRPFg9tk.css">
+<style>.docs{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding-top:40px;padding-bottom:64px}.dnav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:.9rem}.dnav input{width:100%;margin:6px 0 12px;padding:8px 10px;font:inherit;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}.dnav ul{list-style:none;margin:6px 0 16px;padding:0}.dnav li a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--rule);color:var(--ink-2);text-decoration:none}.dnav li a[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:600}.dres{border:1px solid var(--rule);padding:6px 10px}.dres small{display:block;color:var(--ink-2)}.dbody{min-width:0;max-width:78ch}.dbody h1{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:8px 0 24px}.docprose h2{margin:40px 0 12px;font-size:1.3rem}.docprose h3{margin:28px 0 8px;font-size:1.05rem}.docprose pre{overflow-x:auto;padding:14px 16px;background:var(--paper-2);border:1px solid var(--rule);font:.82rem/1.5 var(--mono)}.docprose code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}.docprose pre code{overflow-wrap:normal}.docprose p,.docprose li{overflow-wrap:anywhere}.docprose td,.docprose th{overflow-wrap:normal;min-width:5.5rem;vertical-align:top}.docprose svg{max-width:100%;height:auto}.docprose img{max-width:100%}.docprose table{display:block;overflow-x:auto}.docprose .unv{color:var(--accent-ink);font:500 .7rem var(--mono)}.pn{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:16px;border-top:1px solid var(--rule)}@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr);gap:20px}.dnav{position:static;max-height:none}}
+</style></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="top"> <div class="wrap"> <a class="brand" href="/">HSR<b>Lab</b></a> <nav aria-label="Main"> <a href="/benchmark">Benchmark</a><a href="/tasks">Tasks</a><a href="/results">Results</a><a href="/reproducibility">Reproducibility</a><a href="/docs/overview" aria-current="page">Docs</a><a href="/community">Community</a> </nav> <a class="gh" href="https://github.com/hsr-lab/hsrlab">GitHub ↗</a> </div> </header> <main id="main"> <div class="wrap docs"> <aside class="dnav" aria-label="Documentation"> <label class="label" for="dq">Search the docs</label> <input id="dq" type="search" placeholder="e.g. calibrate, HSRX, reset stream" autocomplete="off" data-index="/docs/search.json"> <ul id="dres" class="dres" hidden></ul> <div class="grp"><span class="label">Start</span> <ul><li><a href="/docs/overview">Overview</a></li><li><a href="/docs/quickstart" aria-current="page">Quickstart</a></li></ul> </div><div class="grp"><span class="label">Use</span> <ul><li><a href="/docs/tasks">Tasks</a></li><li><a href="/docs/protocol-and-results">Protocol and results</a></li></ul> </div><div class="grp"><span class="label">Build</span> <ul><li><a href="/docs/make-things">Make things</a></li></ul> </div><div class="grp"><span class="label">Improve</span> <ul><li><a href="/docs/calibrate-and-deploy">Calibrate and deploy</a></li><li><a href="/docs/contributing">Contributing</a></li></ul> </div><div class="grp"><span class="label">Reference</span> <ul><li><a href="/docs/faq-and-limits">FAQ and limits</a></li></ul> </div> </aside> <article class="dbody"> <p class="label">Docs · written from the repository at v0.2-dev <span class="mono">280f606</span></p> <h1>Quickstart</h1> <div class="prose docprose"><h2 id="requirements">Requirements</h2>
+<p>HSRLab runs on Linux with an NVIDIA GPU. The software stack is pinned (<code>README.md</code>, <code>pyproject.toml</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Isaac Sim</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>Isaac Lab</td>
+<td>3.0, release <code>v3.0.0-beta2</code></td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.12 (<code>requires-python = ">=3.12,&#x3C;3.13"</code>)</td>
+</tr>
+<tr>
+<td>PyTorch</td>
+<td>2.10</td>
+</tr>
+<tr>
+<td>rsl-rl-lib</td>
+<td>5.0.1 (pinned by Isaac Lab’s trainer)</td>
+</tr>
+</tbody>
+</table>
+<p>Headline benchmark numbers come from one pinned reference platform, recorded in <code>configs/reference_platform.yaml</code>. Any other machine works, but its results are labelled <code>unverified-platform</code> and are listed separately from reference-platform results (<code>docs/benchmark/specification.md</code>, section 9). Two commands do not need the simulator at all: <code>hsrlab list</code> and any <code>--dry-run</code>.</p>
+<p>There is no Python-only install: the simulator, the robot asset and Isaac Lab are all required for training and evaluation.</p>
+<h2 id="install">Install</h2>
+<p>Clone the repository (plain <code>git clone</code>; Git LFS is not needed) and point <code>ISAACLAB_PATH</code> at the Isaac Lab checkout that owns the virtualenv, which is the directory containing <code>env_isaaclab/</code>. This is not necessarily the directory containing <code>source/</code>.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> clone</span><span style="color:#9ECBFF"> https://github.com/hsr-lab/hsrlab.git</span><span style="color:#9ECBFF"> HSRLab</span><span style="color:#E1E4E8"> &#x26;&#x26; </span><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> HSRLab</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> ISAACLAB_PATH</span><span style="color:#F97583">=&#x3C;</span><span style="color:#E1E4E8">path to your Isaac Lab checkout that contains env_isaaclab/</span><span style="color:#F97583">></span></span>
+<span class="line"><span style="color:#B392F0">./hsrlab.sh</span><span style="color:#79B8FF"> -p</span><span style="color:#79B8FF"> -m</span><span style="color:#9ECBFF"> pip</span><span style="color:#9ECBFF"> install</span><span style="color:#79B8FF"> -e</span><span style="color:#9ECBFF"> source/hsrlab</span><span style="color:#6A737D">    # optional; hsrlab.sh sets PYTHONPATH itself</span></span></code></pre>
+<p><code>./hsrlab.sh</code> wraps Isaac Lab’s own launcher. <code>-p</code> means “run this with the Isaac Python”. If <code>ISAACLAB_PATH</code> is unset it falls back to a default path that only exists on the maintainers’ machine and exits with <code>no isaaclab.sh at ISAACLAB_PATH=...</code>, so set it explicitly.</p>
+<h2 id="the-toyota-robot-asset">The Toyota robot asset</h2>
+<p>HSRLab contains no Toyota assets and never redistributes them, and neither should you. The robot description is fetched, patched and converted locally from Toyota’s own upstream repositories.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">./hsrlab.sh</span><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> scripts/setup_hsr_assets.py</span></span></code></pre>
+<p>This script does three things, each re-runnable:</p>
+<ol>
+<li>Fetches <code>hsr_description</code> (URDF and xacro, Clear BSD licence) and <code>hsr_meshes</code> (CC BY-NC-ND 4.0) from Toyota Research Institute’s upstream repositories into a git-ignored <code>third_party/</code> directory.</li>
+<li>Patches the URDF to fix defects in the upstream description (a mesh-filename typo, a 50 kg stability hack on <code>base_link</code>, placeholder inertias, an ignored torso-to-arm mimic; see <code>docs/hsr_model.md</code>).</li>
+<li>Converts the result to USD with Isaac Lab’s stock converter. The patched URDF and the USD end up in git-ignored generated directories.</li>
+</ol>
+<p>Flags verified in the script’s parser: <code>--force</code> (redo everything), <code>--force-convert</code> (redo only the USD conversion), <code>--no-merge-fixed-joints</code>, <code>--keep-fake-base-mass</code>, and <code>--robot {hsrb4s,hsrc1s}</code> (default <code>hsrb4s</code>, the model every published HSRLab result used; <code>hsrc1s</code> builds a different HSR variant into its own subdirectory; you do not need it for the published results).</p>
+<p>What the licences mean for you (<code>docs/assets_and_licenses.md</code>):</p>
+<ul>
+<li>Academic and research use is the intended grant. The meshes are NonCommercial and NoDerivatives. Commercial use needs Toyota’s permission, separately from HSRLab’s Apache-2.0 source licence.</li>
+<li>Do not commit the generated USD, the patched URDF or screenshots that depict the meshes, and do not attach them to a paper artifact. Point readers at the setup script instead.</li>
+<li>If you publish work that used the assets, credit Toyota Motor Corporation and Toyota Research Institute, state that the meshes are CC BY-NC-ND 4.0, and say that HSRLab modifies the URDF but not the meshes.</li>
+<li>For anything beyond what the setup script fetches (manuals, calibration data, the real robot), use Toyota’s official HSR documentation, available to HSR members. HSRLab does not copy it.</li>
+</ul>
+<h2 id="check-the-install">Check the install</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> list</span><span style="color:#6A737D">                                   # plain python3; no simulator</span></span>
+<span class="line"><span style="color:#B392F0">./hsrlab.sh</span><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> scripts/inspect_hsr.py</span><span style="color:#6A737D">             # what the articulation became: DOFs, bodies, masses</span></span>
+<span class="line"><span style="color:#B392F0">./hsrlab.sh</span><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> scripts/validate_robot.py</span><span style="color:#6A737D">          # 52 assertions plus screenshots under outputs/validation/</span></span>
+<span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> audit</span><span style="color:#79B8FF"> --robot</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#6A737D">                # audit of the standard-track robot profile</span></span></code></pre>
+<p>If <code>validate_robot.py</code> passes, the articulation, joints and actuators match the recorded model. <code>bin/hsrlab</code> is a thin dispatcher that needs only <code>python3</code> and PyYAML for the commands that do not start the simulator; for the rest it re-enters <code>hsrlab.sh -p</code> itself.</p>
+<h2 id="first-commands">First commands</h2>
+<h3 id="list-what-exists">List what exists</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> list</span><span style="color:#6A737D">          # public families x tracks: profile, tiers, baseline, manifest runner</span></span>
+<span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> list</span><span style="color:#79B8FF"> --all</span><span style="color:#6A737D">    # eval ids and every registered HSR-* id, with its result class</span></span></code></pre>
+<p>Results and leaderboards use family names (Reach, Grasp, PickPlace, Navigation, MobilePickPlace). Gym ids are recorded but are not the public names.</p>
+<h3 id="train">Train</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> train</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> Reach</span><span style="color:#79B8FF"> --fidelity</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#79B8FF"> --seed</span><span style="color:#79B8FF"> 42</span></span>
+<span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> train</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> Reach</span><span style="color:#79B8FF"> --fidelity</span><span style="color:#9ECBFF"> physical</span><span style="color:#79B8FF">  --seed</span><span style="color:#79B8FF"> 42</span><span style="color:#79B8FF"> --max_iterations</span><span style="color:#79B8FF"> 2</span><span style="color:#79B8FF"> --num_envs</span><span style="color:#79B8FF"> 16</span></span></code></pre>
+<p><code>--task</code> takes a family name. <code>--fidelity</code> is one of <code>benchmark</code> (the default; profile <code>benchmark-v0</code>, the standard track), <code>physical</code>, <code>stress</code> or <code>calibrated</code>. <code>--seed</code>, <code>--max_iterations</code> and <code>--num_envs</code> are parsed by the CLI; any other argument is passed on to Isaac Lab’s trainer, including <code>--run_name</code> and <code>--headless</code>. Add <code>--dry-run</code> to any command to print exactly what would run without starting the simulator.</p>
+<p>Three things to know before you rely on a fidelity level:</p>
+<ul>
+<li>A fresh <code>benchmark</code> training run is not one of the frozen baselines; those are identified by sha256 in <code>configs/frozen_baselines.yaml</code>.</li>
+<li><code>--fidelity stress</code> needs at least one perturbation flag (<code>--object-pose-noise</code>, <code>--action-delay-steps</code>, <code>--mass-rand</code>, <code>--friction-rand</code>, <code>--gain-rand</code>) and refuses them at any other fidelity. Reach has no object, so only <code>--action-delay-steps</code> and <code>--gain-rand</code> apply to it.</li>
+<li><code>--fidelity calibrated</code> exists for Reach, Grasp and PickPlace only (ids <code>HSR-&#x3C;Family>-CalArm[-Play]-v1</code>).</li>
+</ul>
+<h3 id="evaluate">Evaluate</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> evaluate</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> Reach</span><span style="color:#79B8FF"> --checkpoint</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">path</span><span style="color:#9ECBFF"> to</span><span style="color:#9ECBFF"> model_N.p</span><span style="color:#E1E4E8">t</span><span style="color:#F97583">></span></span></code></pre>
+<p>Defaults are the pinned protocol: <code>--episodes 100 --num_envs 16 --seed 1000</code>. Evaluation is separate from training and runs on the task’s evaluation id, never the training id. For PickPlace and MobilePickPlace the CLI adds <code>--stochastic_gripper</code> itself. Any other values are labelled non-standard and are not comparable with reference figures. <code>--protocol paper-v0.1</code> turns the protocol rules into refusals (clean worktree, reference machine) and is meant for reproducing the v0.1 paper. Without it the run is a development run.</p>
+<h3 id="play">Play</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> play</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> Reach</span><span style="color:#79B8FF"> --checkpoint</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">path</span><span style="color:#9ECBFF"> to</span><span style="color:#9ECBFF"> model_N.p</span><span style="color:#E1E4E8">t</span><span style="color:#F97583">></span><span style="color:#79B8FF"> --viz</span><span style="color:#9ECBFF"> kit</span></span>
+<span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> play</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> Grasp</span><span style="color:#79B8FF"> --checkpoint</span><span style="color:#9ECBFF"> pretrained</span><span style="color:#79B8FF"> --viz</span><span style="color:#9ECBFF"> kit</span></span></code></pre>
+<p><code>--viz kit</code> opens Isaac Sim’s viewer (an Isaac Lab option that the CLI forwards). <code>--checkpoint pretrained</code> selects the family’s canonical seed-42 baseline, but pretrained checkpoints are not in git and not redistributed. The command verifies the file’s sha256 against <code>configs/pretrained_checkpoints.yaml</code> and, if it is not on your machine, prints where it lives and how to obtain it, then exits with code 3. <code>pretrained</code> exists only for <code>--fidelity benchmark</code>.</p>
+<h3 id="check-a-checkpoint-before-a-long-run">Check a checkpoint before a long run</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> compat</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> PickPlace</span><span style="color:#79B8FF"> --fidelity</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#79B8FF"> --checkpoint</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">path</span><span style="color:#9ECBFF"> to</span><span style="color:#9ECBFF"> model.p</span><span style="color:#E1E4E8">t</span><span style="color:#F97583">></span></span></code></pre>
+<p>Without <code>--fidelity benchmark</code>, <code>compat</code> checks against the physical task.</p>
+<h2 id="run-the-benchmark-on-your-own-checkpoints">Run the benchmark on your own checkpoints</h2>
+<p>There are two different <code>hsrlab benchmark</code> modes, and their numbers never share a table:</p>
+<ul>
+<li><code>hsrlab benchmark --checkpoints &#x3C;yaml|dir></code> runs the v0.1 paper protocol and compares with the v0.1 figures.</li>
+<li><code>hsrlab benchmark --task &#x3C;Family> --checkpoint ...</code> runs the 0.2.0-dev manifest benchmark (protocol <code>bench-0.2.0-dev</code>), which scores every policy on a fixed list of 100 initial states.</li>
+</ul>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> Reach</span><span style="color:#79B8FF"> --track</span><span style="color:#9ECBFF"> standard</span><span style="color:#79B8FF"> --difficulty</span><span style="color:#9ECBFF"> medium</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --checkpoint</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">ru</span><span style="color:#E1E4E8">n</span><span style="color:#F97583">></span><span style="color:#9ECBFF">_s42/model_150.pt</span><span style="color:#79B8FF"> --checkpoint</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">ru</span><span style="color:#E1E4E8">n</span><span style="color:#F97583">></span><span style="color:#9ECBFF">_s43/model_150.pt</span><span style="color:#79B8FF"> --checkpoint</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">ru</span><span style="color:#E1E4E8">n</span><span style="color:#F97583">></span><span style="color:#9ECBFF">_s44/model_150.pt</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --method</span><span style="color:#9ECBFF"> "My method"</span><span style="color:#79B8FF"> --selection-rule</span><span style="color:#9ECBFF"> "final iteration of each seed"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --out</span><span style="color:#9ECBFF"> outputs/bench/my_method_reach.json</span><span style="color:#79B8FF"> --dry-run</span></span>
+<span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> validate-result</span><span style="color:#9ECBFF"> outputs/bench/my_method_reach.json</span></span></code></pre>
+<p>Rules the runner enforces (<code>docs/benchmark/quickstart.md</code>):</p>
+<ul>
+<li>Only PickPlace, Reach and Grasp have a manifest runner today, and only on the standard track, medium tier. Asking for anything else exits with code 3, “no manifest runner yet”.</li>
+<li>An entry needs at least 3 training seeds. The seed is read from <code>_s&#x3C;N></code> in each checkpoint path, or from a YAML file mapping seed to path.</li>
+<li>Only rsl_rl <code>OnPolicyRunner</code> checkpoints whose networks match the family’s registered agent configuration are accepted. Other frameworks and external scripted controllers are not supported yet.</li>
+<li>The tree must be clean. <code>--resume</code> reuses finished per-seed records, and <code>--dry-run</code> validates inputs and prints the per-seed commands.</li>
+<li>To submit, open a pull request adding the validated file to <code>leaderboard/submissions/</code> (<code>leaderboard/submissions/README.md</code>). A self-run result is <code>unverified-platform</code> until maintainers re-run your checkpoints on the reference platform.</li>
+</ul>
+<p>Two honest caveats. First, <code>validate-result</code> proves a file is internally consistent, not that it is authentic: provenance is self-reported. Second, the 0.2.0-dev specification is a draft and its safety thresholds are provisional, so <code>validate-result</code> warns about them.</p>
+<h2 id="tests">Tests</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">./tests/run_all.sh</span></span></code></pre>
+<p>Tests run one process per module, because Isaac Sim allows only one <code>SimulationContext</code> per process (<code>README.md</code>).</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="../overview/">Overview</a>: the pipeline and the glossary, so the labels in your output make sense.</li>
+<li><a href="../tasks/">Tasks</a>: what each family observes, does and counts as success.</li>
+<li><a href="../../reproducibility/">Reproducibility</a>: what a reproducible result requires on your machine.</li>
+</ul></div> <nav class="pn" aria-label="Previous and next"> <a href="/docs/overview">← Overview</a> <a href="/docs/tasks">Tasks →</a> </nav> </article> </div> <script>
+    (function () {
+      var q = document.getElementById("dq"), res = document.getElementById("dres"), idx = null;
+      if (!q) return;
+      function load(cb) { if (idx) return cb(); fetch(q.dataset.index).then(function (r) { return r.json(); }).then(function (j) { idx = j; cb(); }).catch(function () { idx = []; cb(); }); }
+      q.addEventListener("input", function () {
+        var t = q.value.trim().toLowerCase();
+        if (t.length < 2) { res.hidden = true; res.innerHTML = ""; return; }
+        load(function () {
+          var words = t.split(/\s+/), hits = idx.map(function (d) {
+            var h = (d.title + " " + d.text).toLowerCase(), s = 0;
+            for (var k = 0; k < words.length; k++) { if (h.indexOf(words[k]) < 0) return null; s += (d.title.toLowerCase().indexOf(words[k]) >= 0 ? 5 : 1); }
+            var p = h.indexOf(words[0]); return { d: d, s: s, ex: d.text.substr(Math.max(0, p - 50), 120) };
+          }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 8);
+          res.innerHTML = hits.length ? hits.map(function (h) { var a = document.createElement("a"); a.href = h.d.url; a.textContent = h.d.title; var li = document.createElement("li"); li.appendChild(a); var s = document.createElement("small"); s.textContent = h.ex; li.appendChild(s); return li.outerHTML; }).join("") : "<li><small>No page matches.</small></li>";
+          res.hidden = false;
+        });
+      });
+    })();
+  </script> </main> <footer> <div class="wrap"> <div> <strong>HSRLab</strong><br> A Reproducible Learning Benchmark for the Toyota Human Support Robot.<br> <span class="label">Research infrastructure</span><br> <span class="label">Site content checked against v0.2-dev 280f606</span> </div> <div> <span class="label">Project</span> <ul> <li><a href="https://github.com/hsr-lab/hsrlab">Repository</a></li> <li><a href="/docs/overview">Documentation</a></li> <li><a href="/docs/faq-and-limits">Known limitations</a></li> <li><a href="/community">Contribute</a></li> </ul> </div> <div> <span class="label">Licence and contact</span> <ul> <li>Apache-2.0 (source code only; Toyota assets are not redistributed)</li> <li><a href="mailto:ranulfo@tohoku.ac.jp">ranulfo@tohoku.ac.jp</a></li> </ul> </div> </div> </footer> </body></html> 

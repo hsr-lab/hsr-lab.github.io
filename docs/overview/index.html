@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Overview · Docs · HSRLab</title><meta name="description" content="What HSRLab is, how a policy reaches a score, and the vocabulary (stable success, PAS, qualification gate, candidates, tracks) used throughout these docs."><meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14181c" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"><meta property="og:title" content="Overview · Docs · HSRLab"><meta property="og:description" content="What HSRLab is, how a policy reaches a score, and the vocabulary (stable success, PAS, qualification gate, candidates, tracks) used throughout these docs."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_slug_.DRPFg9tk.css">
+<style>.docs{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding-top:40px;padding-bottom:64px}.dnav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:.9rem}.dnav input{width:100%;margin:6px 0 12px;padding:8px 10px;font:inherit;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}.dnav ul{list-style:none;margin:6px 0 16px;padding:0}.dnav li a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--rule);color:var(--ink-2);text-decoration:none}.dnav li a[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:600}.dres{border:1px solid var(--rule);padding:6px 10px}.dres small{display:block;color:var(--ink-2)}.dbody{min-width:0;max-width:78ch}.dbody h1{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:8px 0 24px}.docprose h2{margin:40px 0 12px;font-size:1.3rem}.docprose h3{margin:28px 0 8px;font-size:1.05rem}.docprose pre{overflow-x:auto;padding:14px 16px;background:var(--paper-2);border:1px solid var(--rule);font:.82rem/1.5 var(--mono)}.docprose code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}.docprose pre code{overflow-wrap:normal}.docprose p,.docprose li{overflow-wrap:anywhere}.docprose td,.docprose th{overflow-wrap:normal;min-width:5.5rem;vertical-align:top}.docprose svg{max-width:100%;height:auto}.docprose img{max-width:100%}.docprose table{display:block;overflow-x:auto}.docprose .unv{color:var(--accent-ink);font:500 .7rem var(--mono)}.pn{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:16px;border-top:1px solid var(--rule)}@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr);gap:20px}.dnav{position:static;max-height:none}}
+</style></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="top"> <div class="wrap"> <a class="brand" href="/">HSR<b>Lab</b></a> <nav aria-label="Main"> <a href="/benchmark">Benchmark</a><a href="/tasks">Tasks</a><a href="/results">Results</a><a href="/reproducibility">Reproducibility</a><a href="/docs/overview" aria-current="page">Docs</a><a href="/community">Community</a> </nav> <a class="gh" href="https://github.com/hsr-lab/hsrlab">GitHub ↗</a> </div> </header> <main id="main"> <div class="wrap docs"> <aside class="dnav" aria-label="Documentation"> <label class="label" for="dq">Search the docs</label> <input id="dq" type="search" placeholder="e.g. calibrate, HSRX, reset stream" autocomplete="off" data-index="/docs/search.json"> <ul id="dres" class="dres" hidden></ul> <div class="grp"><span class="label">Start</span> <ul><li><a href="/docs/overview" aria-current="page">Overview</a></li><li><a href="/docs/quickstart">Quickstart</a></li></ul> </div><div class="grp"><span class="label">Use</span> <ul><li><a href="/docs/tasks">Tasks</a></li><li><a href="/docs/protocol-and-results">Protocol and results</a></li></ul> </div><div class="grp"><span class="label">Build</span> <ul><li><a href="/docs/make-things">Make things</a></li></ul> </div><div class="grp"><span class="label">Improve</span> <ul><li><a href="/docs/calibrate-and-deploy">Calibrate and deploy</a></li><li><a href="/docs/contributing">Contributing</a></li></ul> </div><div class="grp"><span class="label">Reference</span> <ul><li><a href="/docs/faq-and-limits">FAQ and limits</a></li></ul> </div> </aside> <article class="dbody"> <p class="label">Docs · written from the repository at v0.2-dev <span class="mono">280f606</span></p> <h1>Overview</h1> <div class="prose docprose"><h2 id="what-hsrlab-is">What HSRLab is</h2>
+<p>HSRLab is an Isaac Lab benchmark for household mobile manipulation with the Toyota Human Support Robot (HSR). It provides:</p>
+<ul>
+<li>a measured HSR articulation in Isaac Lab 3.0 (the model and its 52-check validation suite are described in <code>docs/hsr_model.md</code>);</li>
+<li>five task families (Reach, Grasp, PickPlace, Navigation, MobilePickPlace) with PPO baselines;</li>
+<li>evaluation that is separate from training, under a pinned protocol;</li>
+<li>an explicit, evidence-based path from simulation toward the real robot.</li>
+</ul>
+<p>It is research infrastructure. The v0.1 release (tag <code>v0.1</code>) is reproducible but not hardware-faithful: in its original dynamics <code>arm_lift</code> is not held to the vendor speed limit, and PickPlace success depends on that (<code>docs/release_v0.1.md</code>). Later work (the <code>physical</code> and <code>calibrated</code> profiles) exists to correct this, and part of that work ended in negative results. Numbers are on the <a href="../../results/">Results page</a>, not here.</p>
+<h2 id="the-pipeline">The pipeline</h2>
+<p>Every number HSRLab reports is the end of the same chain. The names below are the ones these docs use.</p>
+<svg viewBox="0 0 420 392" role="img" aria-label="Pipeline: policy, action interface, robot and physical profile, simulator or physical robot, task, evaluation" style="width:100%;max-width:440px;height:auto;display:block;margin:1.2rem auto" font-family="inherit" font-size="13">
+  <defs>
+    <marker id="ov-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.4">
+    <rect x="10" y="6" width="400" height="48" rx="6"></rect>
+    <rect x="10" y="72" width="400" height="48" rx="6"></rect>
+    <rect x="10" y="138" width="400" height="48" rx="6"></rect>
+    <rect x="10" y="204" width="400" height="48" rx="6"></rect>
+    <rect x="10" y="270" width="400" height="48" rx="6"></rect>
+    <rect x="10" y="336" width="400" height="48" rx="6"></rect>
+  </g>
+  <g stroke="currentColor" stroke-width="1.4" marker-end="url(#ov-arrow)">
+    <line x1="210" y1="54" x2="210" y2="70"></line>
+    <line x1="210" y1="120" x2="210" y2="136"></line>
+    <line x1="210" y1="186" x2="210" y2="202"></line>
+    <line x1="210" y1="252" x2="210" y2="268"></line>
+    <line x1="210" y1="318" x2="210" y2="334"></line>
+  </g>
+  <g fill="currentColor" text-anchor="middle">
+    <text x="210" y="27" font-weight="600">POLICY</text>
+    <text x="210" y="45" font-size="11" opacity="0.75">neural network or scripted controller</text>
+    <text x="210" y="93" font-weight="600">ACTION INTERFACE</text>
+    <text x="210" y="111" font-size="11" opacity="0.75">what an action means: joint targets, rate bounds, filters</text>
+    <text x="210" y="159" font-weight="600">ROBOT / PHYSICAL PROFILE</text>
+    <text x="210" y="177" font-size="11" opacity="0.75">benchmark-v0, physical-v1.1, hsrb-calibrated-arm-v1</text>
+    <text x="210" y="225" font-weight="600">SIMULATOR / PHYSICAL ROBOT</text>
+    <text x="210" y="243" font-size="11" opacity="0.75">Isaac Lab (PhysX); real HSR only through its own gate</text>
+    <text x="210" y="291" font-weight="600">TASK</text>
+    <text x="210" y="309" font-size="11" opacity="0.75">observations, reset distribution, success criterion</text>
+    <text x="210" y="357" font-weight="600">EVALUATION</text>
+    <text x="210" y="375" font-size="11" opacity="0.75">pinned protocol, metric vector, qualification gates</text>
+  </g>
+</svg>
+<p>Read it top to bottom as the path of one control step, and bottom to top as the question “what changed?” when two results disagree. A result is only comparable with another if every layer matches.</p>
+<ul>
+<li><strong>Policy.</strong> A learned PPO checkpoint (the only learned kind the manifest benchmark accepts today) or a scripted reference controller.</li>
+<li><strong>Action interface.</strong> The meaning of the numbers a policy emits. In the standard task they are absolute joint position targets scaled to each joint’s range (PickPlace additionally low-pass filters the arm target). Changing this layer changes what was qualified: the Reach study notes say a post-hoc hardware speed clamp is “a new action interface”, which would have to be qualified in simulation first (<code>docs/reach_deployable_candidate.md</code>).</li>
+<li><strong>Robot and physical profile.</strong> The model the simulator integrates. <code>benchmark-v0</code> is the frozen v0.1 model, <code>physical-v1.1</code> adds the vendor arm speed limits and the torso coupling, and <code>hsrb-calibrated-arm-v1</code> adds an arm calibrated against one real HSR-B (<code>docs/robot/calibrated_hsrb.md</code>). See <a href="../tasks/">Tasks</a> and <code>docs/fidelity_profiles.md</code>.</li>
+<li><strong>Simulator or physical robot.</strong> All benchmark numbers come from simulation. Hardware appears only through the qualification gates below and the <a href="../../results/">Results page</a>.</li>
+<li><strong>Task.</strong> One of five families. See <a href="../tasks/">Tasks</a>.</li>
+<li><strong>Evaluation.</strong> A fixed protocol and a metric vector, never a composite score (below).</li>
+</ul>
+<h2 id="what-the-benchmark-measures">What the benchmark measures</h2>
+<p>The benchmark specification (<code>docs/benchmark/specification.md</code>, version 0.2.0-dev, draft) opens by saying it evaluates “task success, safety, efficiency, robustness and physical-model validity under versioned robot assumptions”. That is five named properties. This page does not list six evaluation dimensions, because the permitted sources (the specification and <code>docs/IMPLEMENTATION_STATUS.md</code>) do not enumerate six; a sixth would be invented. What the specification actually defines is the following.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Where it is defined</th>
+<th>What exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task success</td>
+<td>spec section 6.1</td>
+<td><code>success</code> per family, plus <code>still_placed</code> (PickPlace), <code>final_position_error_m</code> (Reach), <code>held_at_end</code> (Grasp), <code>completion_time_s</code></td>
+</tr>
+<tr>
+<td>Safety</td>
+<td>spec section 6.2</td>
+<td><code>safe_success</code> = success and no undesired table contact (V1) and no unsafe clearance (V2), and on the physical and stress tracks no vendor speed violation (V3)</td>
+</tr>
+<tr>
+<td>Efficiency</td>
+<td>spec section 6.3</td>
+<td>descriptive motion metrics (joint travel, path length, direction reversals, time near joint limits); never weighted</td>
+</tr>
+<tr>
+<td>Robustness</td>
+<td>spec section 7</td>
+<td>stress track: one perturbation at a time (POSE-NOISE, LATENCY, MASS, FRICTION, GAINS)</td>
+</tr>
+<tr>
+<td>Physical-model validity</td>
+<td>spec section 1 and the track cards</td>
+<td>tracks tied to named robot profiles, with the known physical gaps listed in every physical or stress result</td>
+</tr>
+</tbody>
+</table>
+<p>Two rules matter more than the list:</p>
+<ul>
+<li><strong>Every result is a metric vector.</strong> The specification forbids aggregating success with safe_success, results from different tracks or profiles, or efficiency metrics into a score (section 10).</li>
+<li><strong>Some metrics are declared unusable.</strong> On PickPlace and Grasp, standard track, medium tier, <code>safe_success</code> is <code>not_rankable</code>, because the clearance component V2 is already violated by most initial states before any motion (spec section 5.4a). The thresholds were not moved to make it rankable.</li>
+</ul>
+<h2 id="tracks-frozen-and-experimental">Tracks: frozen and experimental</h2>
+<table>
+<thead>
+<tr>
+<th>Track</th>
+<th>Robot profile</th>
+<th>Families</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>standard</code></td>
+<td><code>benchmark-v0</code> (frozen v0.1 dynamics)</td>
+<td>Reach, Grasp, PickPlace, Navigation</td>
+<td>frozen; compares learning algorithms with exact reproducibility</td>
+</tr>
+<tr>
+<td><code>physical</code></td>
+<td><code>physical-v1.1</code> (vendor arm speed limits, torso at 0.5 x arm lift)</td>
+<td>Reach, Grasp, PickPlace</td>
+<td>experimental development track; no learned baselines exist</td>
+</tr>
+<tr>
+<td><code>stress</code></td>
+<td><code>physical-v1.1</code> plus exactly one perturbation</td>
+<td>Reach, Grasp, PickPlace</td>
+<td>experimental; one factor at a time, no robustness score</td>
+</tr>
+</tbody>
+</table>
+<p>A good <code>physical</code> result is evidence that a policy does not lean on the known errors of the v0.1 dynamics. It is not evidence of real-robot performance (<code>docs/tracks/physical.md</code>). MobilePickPlace is experimental, abstract-base only, and on no track. Navigation has only a standard track because its base is abstract.</p>
+<p>A naming trap: the CLI flag <code>--fidelity benchmark</code> selects the <code>standard</code> track (profile <code>benchmark-v0</code>), and <code>--fidelity physical</code> currently selects the predecessor profile <code>physical-v1</code>, not <code>physical-v1.1</code> (<code>docs/tracks/physical.md</code>). <code>physical</code> and <code>stress</code> runs from the CLI are labelled <code>EXPERIMENTAL / V0.2-DEV / NOT A BENCHMARK BASELINE</code>.</p>
+<h2 id="glossary">Glossary</h2>
+<h3 id="success-and-stable-success">Success and stable success</h3>
+<p><strong>Success</strong> is the family’s own latched criterion (for Reach: the palm comes within 5 cm of the commanded position at any step). It says the goal was touched at least once.</p>
+<p><strong>Stable success</strong> is a stricter Reach metric from the pre-registered training protocol (<code>experiments/reach/2026-11-12-reach-ppo-training-prereg/PLAN.md</code>, section 7). The episode counts only if the arm settles within 3 s of first success, holds at least 1 s, stays inside 0.05 m from the settle step on, and its joint-velocity and palm-speed RMS stay under fixed bounds. It exists because a policy can reach the goal and then keep moving through it; plain success cannot see that.</p>
+<h3 id="physically-acceptable-success-pas">Physically acceptable success (PAS)</h3>
+<p>A diagnostic first defined in the Grasp validity audit (<code>experiments/grasp/2026-11-12-grasp-validity-audit/PLAN.md</code>, section 6): <code>success</code> and none of five pre-registered disqualifiers. The disqualifiers cover table contact, disturbing the object, a poor grasp, a failed lift, and exceeding the vendor joint speed limit. PickPlace’s deployable-candidate record uses the same name for the share of episodes that pass every per-episode gate there (<code>docs/pickplace_deployable_candidate.md</code>). The two are related but not identical definitions; check which study a PAS value comes from. The v0.2 release notes use the idea to make one point: a policy can reproduce task success while no success is physically acceptable (<code>docs/release_v0.2.md</code>).</p>
+<h3 id="the-qualification-gate-prt-t1-t8">The qualification gate (PRT, T1-T8)</h3>
+<p>PRT is the pre-registered Reach PPO training protocol. It fixes, before any training, what a Reach policy must show to be called a candidate. Per seed it requires success of at least 0.95, stable success of at least 0.90, and eight gates measured on held-out episodes:</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>reference safety: commanded joint speed against the vendor limit on every controller tick (hard)</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>physical motion safety: measured displacement speed against the limit (hard)</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>floor safety: no contact on protected bodies and a minimum measured clearance (hard)</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>action switching: sign-change rate of command increments (chatter)</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>speed-limit riding: fraction of ticks near the limit</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>post-success stability: motion after first success and success lost</td>
+</tr>
+<tr>
+<td>T7</td>
+<td>projection dependence: how often the safety projection had to act</td>
+</tr>
+<tr>
+<td>T8</td>
+<td>joint limits: persistent pushing against a joint limit</td>
+</tr>
+</tbody>
+</table>
+<p>A seed that fails any of T1-T3 is labelled NOT SAFE, then UNSTABLE if T6 or stable success fails, otherwise NOT A CANDIDATE. The aggregate verdict has no partial category: a candidate is supported only if at least 2 of 3 seeds are candidates, no seed fails T1-T3 in either deterministic or stochastic mode, and the three-seed means meet both performance bars. The exact thresholds live in the PLAN file; this table is a summary of it.</p>
+<h3 id="l3-hardware-qualification">L3 hardware qualification</h3>
+<p>L3 is the step that asks whether a policy’s commanded speeds fit the real HSR-B’s operational speed caps, which can be lower than the simulation limits used for PRT. In the Reach record the two checks are called L3-T1B and L3-T2B. A researcher decision recorded there makes L3 mandatory for physical deployment (<code>docs/reach_deployable_candidate.md</code>, “Deployment labels”). Passing it is still not a robot trial: robot runs remain a separate human decision.</p>
+<h3 id="simulation-candidate-and-hardware-deployment-candidate">Simulation candidate and hardware-deployment candidate</h3>
+<p>These are labels, defined in <code>docs/reach_deployable_candidate.md</code>:</p>
+<ul>
+<li><strong>Simulation candidate</strong>: passes the frozen PRT gate on a fresh held-out set.</li>
+<li><strong>Hardware-deployment candidate</strong>: passes the PRT gate and L3-T1B / T2B.</li>
+</ul>
+<p>A post-hoc hardware speed clamp never makes a policy “qualified”. A candidate label says the policy cleared a simulation protocol. It does not say it was run on a robot. For what has and has not passed, including negative studies, see the <a href="../../results/">Results page</a>.</p>
+<h3 id="frozen-and-experimental">Frozen and experimental</h3>
+<p>Frozen means its module paths, source text and results are part of recorded fingerprints: the v0.1 release, the <code>standard</code> track, the five task definitions and rewards, and the closed results. Experimental means labelled <code>EXPERIMENTAL / V0.2-DEV</code> and free to change: <code>physical</code>, <code>stress</code>, calibration and the qualification studies. Frozen definitions are never changed in place. A change is a proposal, usually resolved as a new version (for example a new task id suffix). If you are contributing, this is the rule you will meet first; see the <a href="../../community/">community page</a>.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="../quickstart/">Quickstart</a>: install, fetch the robot asset, and run your first commands.</li>
+<li><a href="../tasks/">Tasks</a>: what each of the five families measures and which tracks it has.</li>
+<li><a href="../../benchmark/">Benchmark page</a>: the site’s summary of the benchmark and its protocol.</li>
+</ul></div> <nav class="pn" aria-label="Previous and next"> <span></span> <a href="/docs/quickstart">Quickstart →</a> </nav> </article> </div> <script>
+    (function () {
+      var q = document.getElementById("dq"), res = document.getElementById("dres"), idx = null;
+      if (!q) return;
+      function load(cb) { if (idx) return cb(); fetch(q.dataset.index).then(function (r) { return r.json(); }).then(function (j) { idx = j; cb(); }).catch(function () { idx = []; cb(); }); }
+      q.addEventListener("input", function () {
+        var t = q.value.trim().toLowerCase();
+        if (t.length < 2) { res.hidden = true; res.innerHTML = ""; return; }
+        load(function () {
+          var words = t.split(/\s+/), hits = idx.map(function (d) {
+            var h = (d.title + " " + d.text).toLowerCase(), s = 0;
+            for (var k = 0; k < words.length; k++) { if (h.indexOf(words[k]) < 0) return null; s += (d.title.toLowerCase().indexOf(words[k]) >= 0 ? 5 : 1); }
+            var p = h.indexOf(words[0]); return { d: d, s: s, ex: d.text.substr(Math.max(0, p - 50), 120) };
+          }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 8);
+          res.innerHTML = hits.length ? hits.map(function (h) { var a = document.createElement("a"); a.href = h.d.url; a.textContent = h.d.title; var li = document.createElement("li"); li.appendChild(a); var s = document.createElement("small"); s.textContent = h.ex; li.appendChild(s); return li.outerHTML; }).join("") : "<li><small>No page matches.</small></li>";
+          res.hidden = false;
+        });
+      });
+    })();
+  </script> </main> <footer> <div class="wrap"> <div> <strong>HSRLab</strong><br> A Reproducible Learning Benchmark for the Toyota Human Support Robot.<br> <span class="label">Research infrastructure</span><br> <span class="label">Site content checked against v0.2-dev 280f606</span> </div> <div> <span class="label">Project</span> <ul> <li><a href="https://github.com/hsr-lab/hsrlab">Repository</a></li> <li><a href="/docs/overview">Documentation</a></li> <li><a href="/docs/faq-and-limits">Known limitations</a></li> <li><a href="/community">Contribute</a></li> </ul> </div> <div> <span class="label">Licence and contact</span> <ul> <li>Apache-2.0 (source code only; Toyota assets are not redistributed)</li> <li><a href="mailto:ranulfo@tohoku.ac.jp">ranulfo@tohoku.ac.jp</a></li> </ul> </div> </div> </footer> </body></html> 

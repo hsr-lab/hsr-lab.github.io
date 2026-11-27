@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contributing · Docs · HSRLab</title><meta name="description" content="The rules for changing HSRLab, reporting a bug, and submitting results or a reproducibility report, derived from the repository's own documents."><meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14181c" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"><meta property="og:title" content="Contributing · Docs · HSRLab"><meta property="og:description" content="The rules for changing HSRLab, reporting a bug, and submitting results or a reproducibility report, derived from the repository's own documents."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_slug_.DRPFg9tk.css">
+<style>.docs{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding-top:40px;padding-bottom:64px}.dnav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:.9rem}.dnav input{width:100%;margin:6px 0 12px;padding:8px 10px;font:inherit;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}.dnav ul{list-style:none;margin:6px 0 16px;padding:0}.dnav li a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--rule);color:var(--ink-2);text-decoration:none}.dnav li a[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:600}.dres{border:1px solid var(--rule);padding:6px 10px}.dres small{display:block;color:var(--ink-2)}.dbody{min-width:0;max-width:78ch}.dbody h1{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:8px 0 24px}.docprose h2{margin:40px 0 12px;font-size:1.3rem}.docprose h3{margin:28px 0 8px;font-size:1.05rem}.docprose pre{overflow-x:auto;padding:14px 16px;background:var(--paper-2);border:1px solid var(--rule);font:.82rem/1.5 var(--mono)}.docprose code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}.docprose pre code{overflow-wrap:normal}.docprose p,.docprose li{overflow-wrap:anywhere}.docprose td,.docprose th{overflow-wrap:normal;min-width:5.5rem;vertical-align:top}.docprose svg{max-width:100%;height:auto}.docprose img{max-width:100%}.docprose table{display:block;overflow-x:auto}.docprose .unv{color:var(--accent-ink);font:500 .7rem var(--mono)}.pn{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:16px;border-top:1px solid var(--rule)}@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr);gap:20px}.dnav{position:static;max-height:none}}
+</style></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="top"> <div class="wrap"> <a class="brand" href="/">HSR<b>Lab</b></a> <nav aria-label="Main"> <a href="/benchmark">Benchmark</a><a href="/tasks">Tasks</a><a href="/results">Results</a><a href="/reproducibility">Reproducibility</a><a href="/docs/overview" aria-current="page">Docs</a><a href="/community">Community</a> </nav> <a class="gh" href="https://github.com/hsr-lab/hsrlab">GitHub ↗</a> </div> </header> <main id="main"> <div class="wrap docs"> <aside class="dnav" aria-label="Documentation"> <label class="label" for="dq">Search the docs</label> <input id="dq" type="search" placeholder="e.g. calibrate, HSRX, reset stream" autocomplete="off" data-index="/docs/search.json"> <ul id="dres" class="dres" hidden></ul> <div class="grp"><span class="label">Start</span> <ul><li><a href="/docs/overview">Overview</a></li><li><a href="/docs/quickstart">Quickstart</a></li></ul> </div><div class="grp"><span class="label">Use</span> <ul><li><a href="/docs/tasks">Tasks</a></li><li><a href="/docs/protocol-and-results">Protocol and results</a></li></ul> </div><div class="grp"><span class="label">Build</span> <ul><li><a href="/docs/make-things">Make things</a></li></ul> </div><div class="grp"><span class="label">Improve</span> <ul><li><a href="/docs/calibrate-and-deploy">Calibrate and deploy</a></li><li><a href="/docs/contributing" aria-current="page">Contributing</a></li></ul> </div><div class="grp"><span class="label">Reference</span> <ul><li><a href="/docs/faq-and-limits">FAQ and limits</a></li></ul> </div> </aside> <article class="dbody"> <p class="label">Docs · written from the repository at v0.2-dev <span class="mono">280f606</span></p> <h1>Contributing</h1> <div class="prose docprose"><h2 id="about-this-page">About this page</h2>
+<p>The repository has a <code>CONTRIBUTING.md</code> at its root (added on v0.2-dev at <code>233463a</code>, after the rest of these docs were written at <code>280f606</code>). It is the short form: how to report a problem, what to contribute and where it goes, six rules that keep results comparable, and the test and licence notes. This page expands each rule with the repository documents behind it, and the two are meant to say the same thing. If they ever differ, <code>CONTRIBUTING.md</code> is the rule.</p>
+<p>Contact: <code>ranulfo@tohoku.ac.jp</code>. Public release is planned; until it opens, request access by writing to that address. Once it opens, issues and pull requests go to the intended repository, <code>https://github.com/hsr-lab/hsrlab</code>.</p>
+<h2 id="1-rules-that-protect-what-is-already-published">1. Rules that protect what is already published</h2>
+<h3 id="frozen-definitions-are-versioned-never-changed-in-place">Frozen definitions are versioned, never changed in place</h3>
+<p>The v0.1 release (tag <code>v0.1</code>) is unchanged by v0.2 work, and the specification says so in its first lines. The rules that follow from it:</p>
+<ul>
+<li><strong>Task ids carry a version</strong>: <code>HSR-&#x3C;Task>-v&#x3C;N></code>. N increments when a change alters the observations, the actions, the success criterion (including its constants and the code that applies it), the termination conditions, the reset distribution, the robot physics relevant to the task, or the evaluation distribution. Reward and training-hyperparameter changes alone do not bump it, because they change the learner and not the benchmark (<code>docs/benchmark_registry.md</code>, section 2.2).</li>
+<li><strong>Old ids stay.</strong> When the arm_lift speed-limit error was found, the corrected variants were added as <code>-v1</code> and the original <code>-v0</code> ids were kept unchanged, because recorded results refer to them.</li>
+<li><strong>Plants carry their own version string.</strong> A plant change never relabels old numbers.</li>
+<li><strong>Robot profiles are never edited.</strong> <code>physical-v1</code> and <code>physical-v1.1</code> are frozen. A calibrated candidate becomes a new profile identity (<code>docs/calibration/README.md</code>).</li>
+<li><strong>Difficulty tiers are scenario manifests</strong>, and a tier never changes a task id. Difficulty and manifest are part of the result’s identity (<code>docs/benchmark/specification.md</code>, sections 3 and 4).</li>
+<li><strong>Benchmark versions follow semver.</strong> Any change to an existing metric, threshold, safe_success composition or manifest is a major bump. Additions are minor. A patch changes no recorded value.</li>
+<li><strong>A non-discriminative metric is not repaired by moving its threshold.</strong> The specification says a metric that does not separate anything is never “fixed” by changing a threshold or a frozen reset pose. It is reported as not rankable, and a new version carries any change.</li>
+</ul>
+<p>If you think a frozen definition is wrong, open an issue that states the evidence. The expected outcome is usually a new version, not an edit.</p>
+<h3 id="evidence-comes-before-numbers">Evidence comes before numbers</h3>
+<p>The repository documents these reporting rules (<code>docs/research_protocol.md</code>):</p>
+<ol>
+<li>Never report a number that was not produced by a run. A figure in the documentation is either measured or marked as a target.</li>
+<li>Report the commit.</li>
+<li>Evaluate separately from training, with <code>scripts/evaluate.py</code>.</li>
+<li>Report the distribution, not only the mean.</li>
+<li>State the seed count. Single-seed results are anecdotes.</li>
+<li>Where success latches mid-episode, report the terminal state beside it (<code>still_placed</code> for PickPlace and MobilePickPlace).</li>
+</ol>
+<p>Rule 2 of <code>CONTRIBUTING.md</code> is the contributor-facing form: decide before you measure. Write down what you will run and how you will judge it (metrics, thresholds, seeds), commit that before running anything that produces a reported number, and say in the report which choices were made after seeing data. The repository’s practice matches: studies in <code>experiments/</code> carry a <code>PLAN.md</code> committed before the run and a <code>RESULTS.md</code> after, and the calibrated-arm card calls each per-joint study pre-registered.</p>
+<h3 id="negative-results-are-reported">Negative results are reported</h3>
+<p>The repository records its closed and negative studies rather than removing them. Examples you can read on the <a href="../../results/">Results page</a> include the learned Reach studies that ended without a deployment candidate, and the Grasp policies that succeed in simulation but are not physically acceptable. The same expectations apply to your work:</p>
+<ul>
+<li>State which gate failed and on which seeds.</li>
+<li>Keep learned and scripted rows separate, and never pool results from different tracks, profiles, gripper decisions, benchmark versions or manifests (<code>docs/benchmark/specification.md</code>, section 10).</li>
+<li>Do not retrofit a result to a changed threshold. Report both, labelled.</li>
+</ul>
+<h2 id="2-reporting-a-bug">2. Reporting a bug</h2>
+<p>Open an issue on the repository. Include:</p>
+<ul>
+<li>the commit (<code>git rev-parse HEAD</code>) and whether the tree was clean;</li>
+<li>the exact command and the task id;</li>
+<li>the <code>results.json</code> or the traceback, and the <code>platform</code> block it records (GPU, driver, Isaac Sim and Isaac Lab versions, PyTorch and CUDA);</li>
+<li>whether the same command reproduces on a second run. Evaluation on one machine is bit-reproducible, so a difference between two identical runs is itself a bug worth reporting.</li>
+</ul>
+<p>Before filing, read <code>docs/known_issues.md</code> and the <a href="../faq-and-limits/">FAQ and limits</a> page. Many surprising behaviours are recorded there with their cause.</p>
+<p>Do not attach Toyota assets, generated USD or meshes, or screenshots that show the meshes (see the licensing section of <a href="../faq-and-limits/">FAQ and limits</a>).</p>
+<h2 id="3-submitting-results">3. Submitting results</h2>
+<p>The benchmark 0.2.0-dev submission route is a pull request that adds one validated result file to <code>leaderboard/submissions/</code> (<code>docs/benchmark/specification.md</code> section 8a, <code>leaderboard/submissions/README.md</code>).</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> PickPlace</span><span style="color:#79B8FF"> --track</span><span style="color:#9ECBFF"> standard</span><span style="color:#79B8FF"> --difficulty</span><span style="color:#9ECBFF"> medium</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --checkpoint</span><span style="color:#9ECBFF"> runs/my_s1/model.pt</span><span style="color:#79B8FF"> --checkpoint</span><span style="color:#9ECBFF"> runs/my_s2/model.pt</span><span style="color:#79B8FF"> --checkpoint</span><span style="color:#9ECBFF"> runs/my_s3/model.pt</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --method</span><span style="color:#9ECBFF"> "My method"</span><span style="color:#79B8FF"> --selection-rule</span><span style="color:#9ECBFF"> "final iteration of each seed"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --out</span><span style="color:#9ECBFF"> outputs/bench/my_method_pickplace_standard_medium.json</span></span>
+<span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> validate-result</span><span style="color:#9ECBFF"> outputs/bench/my_method_pickplace_standard_medium.json</span></span>
+<span class="line"><span style="color:#B392F0">python3</span><span style="color:#9ECBFF"> scripts/build_leaderboard.py</span><span style="color:#79B8FF"> --out</span><span style="color:#9ECBFF"> outputs/leaderboard_preview.md</span></span></code></pre>
+<p>The points that decide whether a submission is accepted:</p>
+<ul>
+<li>One file per entry: one method, all its seeds (at least 3), one identity.</li>
+<li><code>--dry-run</code> checks every input before any simulation. Use it first.</li>
+<li>Implemented slices are the standard track, medium tier, for PickPlace, Reach and Grasp. Anything else exits with “no manifest runner yet”.</li>
+<li>The checkpoints must be rsl_rl <code>OnPolicyRunner</code> checkpoints that match the family’s standard agent.</li>
+<li>Run from a clean checkout.</li>
+<li><code>validate-result</code> must report no errors. Warnings are expected today (provisional safety thresholds, a platform that is not the reference, fewer than 5 seeds). It proves a file is internally consistent. It does not prove it is authentic, because provenance is self-reported.</li>
+<li>State the method name, the checkpoint-selection rule, the training profile, and how others can obtain the checkpoints by sha256.</li>
+<li>A result you run yourself is <code>unverified-platform</code>. It reaches <code>reference-platform</code> only when the maintainers re-run your submitted checkpoints on the reference platform, so the checkpoints must be obtainable.</li>
+<li><code>build_leaderboard.py</code> without <code>--out</code> overwrites the committed leaderboard. Always pass <code>--out</code> for a preview.</li>
+</ul>
+<p>Scripted references are shown beside learned entries and never ranked with them, and there is no composite score.</p>
+<p>For the older v0.1 protocol, the rule in <code>docs/benchmark_registry.md</code> section 2.1 is to open an issue and attach the <code>results.json</code>, recorded against (task id, plant version, HSRLab tag).</p>
+<h2 id="4-submitting-a-reproducibility-report">4. Submitting a reproducibility report</h2>
+<p>Run the recipe in <a href="../calibrate-and-deploy/">Calibrate and deploy</a>, section 3, then open an issue with:</p>
+<ul>
+<li>the commit and your platform block;</li>
+<li>the per-seed statuses from <code>scripts/reproduce_paper.py check</code> (EXACT, DIFFERS, MISSING or REFUSED), or the output of <code>scripts/compare_cross_machine.py</code>;</li>
+<li>for each DIFFERS, what differs between your setup and the reference platform, named by commit or version.</li>
+</ul>
+<p>Cross-machine differences are a documented, expected topic and are welcome. State the platform and do not average across machines.</p>
+<h2 id="5-adding-a-task-family">5. Adding a task family</h2>
+<p>A family’s benchmark support is one <code>FamilyPlugin</code> subclass in <code>source/hsrlab/hsrlab/benchmark/families.py</code>, registered with <code>@register</code>. The acceptance test is <code>tests/test_bench_families.py</code> (<code>docs/benchmark/quickstart.md</code>, “Adding a task family”). The plug-in design means no shared module (core, validator, leaderboard, CLI, runner scripts) is edited to add a family.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="../calibrate-and-deploy/">Calibrate and deploy</a>: the measurement, gate and reproducibility procedures.</li>
+<li><a href="../faq-and-limits/">FAQ and limits</a>: known limitations and licensing.</li>
+<li><a href="../../community/">Community</a>: how to reach the maintainers.</li>
+</ul>
+<h2 id="link">Link</h2>
+<p><a href="https://github.com/hsr-lab/hsrlab/blob/main/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a> in the repository (intended URL; not live until release).</p></div> <nav class="pn" aria-label="Previous and next"> <a href="/docs/calibrate-and-deploy">← Calibrate and deploy</a> <a href="/docs/faq-and-limits">FAQ and limits →</a> </nav> </article> </div> <script>
+    (function () {
+      var q = document.getElementById("dq"), res = document.getElementById("dres"), idx = null;
+      if (!q) return;
+      function load(cb) { if (idx) return cb(); fetch(q.dataset.index).then(function (r) { return r.json(); }).then(function (j) { idx = j; cb(); }).catch(function () { idx = []; cb(); }); }
+      q.addEventListener("input", function () {
+        var t = q.value.trim().toLowerCase();
+        if (t.length < 2) { res.hidden = true; res.innerHTML = ""; return; }
+        load(function () {
+          var words = t.split(/\s+/), hits = idx.map(function (d) {
+            var h = (d.title + " " + d.text).toLowerCase(), s = 0;
+            for (var k = 0; k < words.length; k++) { if (h.indexOf(words[k]) < 0) return null; s += (d.title.toLowerCase().indexOf(words[k]) >= 0 ? 5 : 1); }
+            var p = h.indexOf(words[0]); return { d: d, s: s, ex: d.text.substr(Math.max(0, p - 50), 120) };
+          }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 8);
+          res.innerHTML = hits.length ? hits.map(function (h) { var a = document.createElement("a"); a.href = h.d.url; a.textContent = h.d.title; var li = document.createElement("li"); li.appendChild(a); var s = document.createElement("small"); s.textContent = h.ex; li.appendChild(s); return li.outerHTML; }).join("") : "<li><small>No page matches.</small></li>";
+          res.hidden = false;
+        });
+      });
+    })();
+  </script> </main> <footer> <div class="wrap"> <div> <strong>HSRLab</strong><br> A Reproducible Learning Benchmark for the Toyota Human Support Robot.<br> <span class="label">Research infrastructure</span><br> <span class="label">Site content checked against v0.2-dev 280f606</span> </div> <div> <span class="label">Project</span> <ul> <li><a href="https://github.com/hsr-lab/hsrlab">Repository</a></li> <li><a href="/docs/overview">Documentation</a></li> <li><a href="/docs/faq-and-limits">Known limitations</a></li> <li><a href="/community">Contribute</a></li> </ul> </div> <div> <span class="label">Licence and contact</span> <ul> <li>Apache-2.0 (source code only; Toyota assets are not redistributed)</li> <li><a href="mailto:ranulfo@tohoku.ac.jp">ranulfo@tohoku.ac.jp</a></li> </ul> </div> </div> </footer> </body></html> 

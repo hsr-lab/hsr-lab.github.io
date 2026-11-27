@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tasks · Docs · HSRLab</title><meta name="description" content="The five task families, what each measures, their observation and action sizes, success criteria, registered ids and tracks."><meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14181c" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"><meta property="og:title" content="Tasks · Docs · HSRLab"><meta property="og:description" content="The five task families, what each measures, their observation and action sizes, success criteria, registered ids and tracks."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_slug_.DRPFg9tk.css">
+<style>.docs{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding-top:40px;padding-bottom:64px}.dnav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:.9rem}.dnav input{width:100%;margin:6px 0 12px;padding:8px 10px;font:inherit;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}.dnav ul{list-style:none;margin:6px 0 16px;padding:0}.dnav li a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--rule);color:var(--ink-2);text-decoration:none}.dnav li a[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:600}.dres{border:1px solid var(--rule);padding:6px 10px}.dres small{display:block;color:var(--ink-2)}.dbody{min-width:0;max-width:78ch}.dbody h1{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:8px 0 24px}.docprose h2{margin:40px 0 12px;font-size:1.3rem}.docprose h3{margin:28px 0 8px;font-size:1.05rem}.docprose pre{overflow-x:auto;padding:14px 16px;background:var(--paper-2);border:1px solid var(--rule);font:.82rem/1.5 var(--mono)}.docprose code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}.docprose pre code{overflow-wrap:normal}.docprose p,.docprose li{overflow-wrap:anywhere}.docprose td,.docprose th{overflow-wrap:normal;min-width:5.5rem;vertical-align:top}.docprose svg{max-width:100%;height:auto}.docprose img{max-width:100%}.docprose table{display:block;overflow-x:auto}.docprose .unv{color:var(--accent-ink);font:500 .7rem var(--mono)}.pn{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:16px;border-top:1px solid var(--rule)}@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr);gap:20px}.dnav{position:static;max-height:none}}
+</style></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="top"> <div class="wrap"> <a class="brand" href="/">HSR<b>Lab</b></a> <nav aria-label="Main"> <a href="/benchmark">Benchmark</a><a href="/tasks">Tasks</a><a href="/results">Results</a><a href="/reproducibility">Reproducibility</a><a href="/docs/overview" aria-current="page">Docs</a><a href="/community">Community</a> </nav> <a class="gh" href="https://github.com/hsr-lab/hsrlab">GitHub ↗</a> </div> </header> <main id="main"> <div class="wrap docs"> <aside class="dnav" aria-label="Documentation"> <label class="label" for="dq">Search the docs</label> <input id="dq" type="search" placeholder="e.g. calibrate, HSRX, reset stream" autocomplete="off" data-index="/docs/search.json"> <ul id="dres" class="dres" hidden></ul> <div class="grp"><span class="label">Start</span> <ul><li><a href="/docs/overview">Overview</a></li><li><a href="/docs/quickstart">Quickstart</a></li></ul> </div><div class="grp"><span class="label">Use</span> <ul><li><a href="/docs/tasks" aria-current="page">Tasks</a></li><li><a href="/docs/protocol-and-results">Protocol and results</a></li></ul> </div><div class="grp"><span class="label">Build</span> <ul><li><a href="/docs/make-things">Make things</a></li></ul> </div><div class="grp"><span class="label">Improve</span> <ul><li><a href="/docs/calibrate-and-deploy">Calibrate and deploy</a></li><li><a href="/docs/contributing">Contributing</a></li></ul> </div><div class="grp"><span class="label">Reference</span> <ul><li><a href="/docs/faq-and-limits">FAQ and limits</a></li></ul> </div> </aside> <article class="dbody"> <p class="label">Docs · written from the repository at v0.2-dev <span class="mono">280f606</span></p> <h1>Tasks</h1> <div class="prose docprose"><h2 id="the-five-families">The five families</h2>
+<p>HSRLab has five public task families. All run at 60 Hz control with 120 Hz physics. Reach, Grasp and PickPlace are fixed-base arm tasks. Navigation and MobilePickPlace move the base, but through an abstract planar base (three virtual joints), not the real wheel-and-turntable mechanism, so no physical claim may rest on them.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Measures</th>
+<th>Actor / critic obs</th>
+<th>Actions</th>
+<th>Episode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reach</td>
+<td>arm control over the reachable workspace: bring the palm to a commanded position</td>
+<td>22 / 32</td>
+<td>5</td>
+<td>12 s</td>
+</tr>
+<tr>
+<td>Grasp</td>
+<td>arm control near a table: close the gripper on a 5 cm cube and lift it 8 cm</td>
+<td>23 / 33</td>
+<td>6</td>
+<td>10 s</td>
+</tr>
+<tr>
+<td>PickPlace</td>
+<td>a full manipulation sequence: grasp, carry, place and release a cube at a target</td>
+<td>29 / 56</td>
+<td>6</td>
+<td>24 s</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td>base motion to a goal pose among three obstacles</td>
+<td>16 / 29</td>
+<td>3</td>
+<td>25 s</td>
+</tr>
+<tr>
+<td>MobilePickPlace</td>
+<td>PickPlace with a moving base</td>
+<td>32 / 66</td>
+<td>9</td>
+<td>40 s</td>
+</tr>
+</tbody>
+</table>
+<p>The sizes are from <code>docs/task_specifications.md</code>, which cites them to source. The critic sees extra privileged terms during training; the policy never does. The tasks use state observations only: there are no images (<code>observation_modality: state</code>).</p>
+<p>Success rates are not repeated here. They live on the <a href="../../results/">Results page</a>, together with how each figure is classified.</p>
+<h2 id="how-the-observation-is-built">How the observation is built</h2>
+<p>Observation terms per task (<code>docs/task_specifications.md</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Actor terms (width)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reach</td>
+<td>joint position 5, joint velocity 5, pose command 7, last action 5</td>
+</tr>
+<tr>
+<td>Grasp</td>
+<td>joint position 5, joint velocity 5, object position 3, object-to-hand offset 3, fingertip span 1, last action 6</td>
+</tr>
+<tr>
+<td>PickPlace</td>
+<td>Grasp’s 17 terms, plus target position 3, object-to-target offset 3, last action 6</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td>goal 4 (dx, dy, sin and cos of the yaw error), base velocity 3, obstacles 6 (three xy positions, nearest first), last action 3</td>
+</tr>
+<tr>
+<td>MobilePickPlace</td>
+<td>joint position 5, joint velocity 5, base velocity 3, object position 3, object-to-hand offset 3, target position 3, fingertip span 1, last action 9</td>
+</tr>
+</tbody>
+</table>
+<p>Two details that matter if you build on these:</p>
+<ul>
+<li><strong>The arm joints are five:</strong> <code>arm_lift</code>, <code>arm_flex</code>, <code>arm_roll</code>, <code>wrist_flex</code>, <code>wrist_roll</code>. <code>arm_lift</code> is prismatic, so observation noise of 0.01 is 1 cm on that channel and 0.01 rad on the others.</li>
+<li><strong>“Base frame” is not always a true base frame.</strong> The articulation root is welded to the environment origin and the base moves through virtual joints below it. For the fixed-base tasks this is harmless. For the mobile tasks, only the terms defined explicitly in the mobile and navigation observation code are genuinely base-frame (<code>docs/task_specifications.md</code>). MobilePickPlace carries no absolute base pose, so a policy cannot observe where it is in the room.</li>
+</ul>
+<p>Training uses observation noise (for example 0.01 on joint terms and 0.005 on object terms). The benchmark protocol evaluates with it off.</p>
+<h2 id="what-each-task-counts-as-success">What each task counts as success</h2>
+<p>All thresholds below are quoted from <code>docs/task_specifications.md</code> and the task cards (<code>docs/tasks/reach.md</code>, <code>grasp.md</code>, <code>pickplace.md</code>).</p>
+<h3 id="reach">Reach</h3>
+<p>Success latches when the distance between the palm point and the commanded position falls below 0.05 m at any step. Position only: the commanded orientation is fixed and not scored, and no dwell is required. The palm point is the <code>ee_frame</code> sensor, offset from the wrist roll link; measuring to the link instead is 14 cm short. There is no object, no table and no gripper action. The action is one value in [-1, 1] per arm joint, rescaled to that joint’s range as an absolute position target.</p>
+<h3 id="grasp">Grasp</h3>
+<p>A 5 cm cube on a table. Three flags: the object centre within 0.07 m of the distal-link midpoint (<code>held</code>), additionally the fingertip span below 0.105 m (<code>grasped</code>), and the object above 0.68 m, which is table height plus 0.08 m (<code>lifted</code>). Success is <code>lifted</code> while <code>grasped</code>, latched per episode, with no dwell. The action is five arm targets plus one binary gripper command.</p>
+<p>One measurement caveat from the docs: these distances are measured to the distal-link origins, not the finger pads, which extend a further 0.0532 m. The convention is consistent between reward and evaluation, but the thresholds are not finger-pad clearances.</p>
+<h3 id="pickplace">PickPlace</h3>
+<p>Four latches in sequence:</p>
+<ol>
+<li>a secure grasp detected (bilateral finger force above 0.5 N, object between the distal links, span under 0.105 m);</li>
+<li>the object held 0.02 m or more off the table for 10 consecutive steps;</li>
+<li>transport: the horizontal object-to-target distance halves while still secure;</li>
+<li>placement: within 0.03 m horizontally and 0.01 m vertically of the target, both fingers off it, moving under 0.05 m/s, for 30 consecutive steps (0.5 s).</li>
+</ol>
+<p>The arm target is low-pass filtered (new target = 0.3 x command + 0.7 x previous). The gripper is a binary open/close; once a secure grasp is detected, the first open command releases the hand for the rest of the episode. On the standard track the arm is then frozen; on the physical track it is free to move and retreat. <code>still_placed</code> (success and the object still within tolerance at the last step) is reported next to success.</p>
+<h3 id="navigation">Navigation</h3>
+<p>Success is distance under 0.10 m and yaw error under 0.15 rad, with speed under 0.05 m/s and yaw rate under 0.10 rad/s, for 30 consecutive steps. Base contact force above 1.0 N with an obstacle terminates the episode. The action is a body-frame velocity command (vx, vy, wz), limited to 0.3 m/s and 0.6 rad/s. Three obstacles are scattered in a 5 x 5 m square around the start.</p>
+<h3 id="mobilepickplace">MobilePickPlace</h3>
+<p>The criterion is PickPlace’s, unchanged. It has a diagnostic navigation stage that is not a prerequisite for success. The 9-D action extends PickPlace’s arm and gripper with the base commands <span class="unv">not verified at 280f606</span>.</p>
+<p>MobilePickPlace is the open challenge. Version 1 uses the abstract planar base and is frozen and labelled not sim-to-real validated (<code>docs/v1_abstract_base.md</code>). That document records the main finding as a negative one: the V1 stack does not compose, and navigation success and task success are anti-correlated by construction of the diagnostic stage. A hardware-faithful base (V2) is described in <code>docs/base_v2.md</code>.</p>
+<h2 id="registered-ids-and-tracks">Registered ids and tracks</h2>
+<p>Public names are the family names; the Gym ids below are what you pass to scripts directly. <code>bin/hsrlab list --all</code> prints every registered id with its result class.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Train id (standard track)</th>
+<th>Evaluation id (standard track)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reach</td>
+<td><code>HSR-Reach-v0</code></td>
+<td><code>HSR-Reach-Play-v0</code></td>
+</tr>
+<tr>
+<td>Grasp</td>
+<td><code>HSR-Grasp-G5-DR-v0</code></td>
+<td><code>HSR-Grasp-G5-DR-Play-v0</code></td>
+</tr>
+<tr>
+<td>PickPlace</td>
+<td><code>HSR-PickPlace-DGCN-FreeGraspEMAFloor-v0</code></td>
+<td><code>HSR-PickPlace-DGCN-FreeGraspEMA-Play-v0</code></td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td><code>HSR-Navigation-v0</code></td>
+<td><code>HSR-Navigation-Play-v0</code></td>
+</tr>
+<tr>
+<td>MobilePickPlace</td>
+<td><code>HSR-MobilePickPlace-ReleaseStopFloorArmFirstEMA-v0</code></td>
+<td><code>HSR-MobilePickPlace-ArmFirstEMA-EvalPlay-v0</code></td>
+</tr>
+</tbody>
+</table>
+<p>These are the ids the CLI maps a family name to at <code>--fidelity benchmark</code>, read from <code>configs/frozen_baselines.yaml</code>. The Grasp train id is the medium domain-randomisation configuration, which is the headline configuration, and it is evaluated on the nominal play task. The manifest benchmark’s Grasp quickstart text uses the non-randomised <code>HSR-Grasp-G5-Play-v0</code> as its evaluation id, so check <code>bin/hsrlab list --all</code> for the id your result file records.</p>
+<p>Other tracks use other ids:</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th><code>physical-v1</code> ids (CLI <code>--fidelity physical</code> / <code>stress</code>)</th>
+<th><code>physical-v1.1</code> evaluation id (physical track)</th>
+<th>Calibrated ids (CLI <code>--fidelity calibrated</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reach</td>
+<td><code>HSR-Reach-Physical-v1</code>, <code>HSR-Reach-Physical-Play-v1</code></td>
+<td><code>HSR-Reach-Physical-Play-v1.1</code></td>
+<td><code>HSR-Reach-CalArm-v1</code>, <code>HSR-Reach-CalArm-Play-v1</code></td>
+</tr>
+<tr>
+<td>Grasp</td>
+<td><code>HSR-Grasp-Physical-v1</code>, <code>HSR-Grasp-Physical-Play-v1</code></td>
+<td><code>HSR-Grasp-Physical-Play-v1.1</code></td>
+<td><code>HSR-Grasp-CalArm-v1</code>, <code>HSR-Grasp-CalArm-Play-v1</code></td>
+</tr>
+<tr>
+<td>PickPlace</td>
+<td><code>HSR-PickPlace-Physical-v1</code>, <code>HSR-PickPlace-Physical-Play-v1</code></td>
+<td><code>HSR-PickPlace-Physical-Play-v1.1</code></td>
+<td><code>HSR-PickPlace-CalArm-v1</code>, <code>HSR-PickPlace-CalArm-Play-v1</code></td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td>none (abstract base)</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>MobilePickPlace</td>
+<td>none (abstract base)</td>
+<td>none</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Which tracks exist per family:</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th><code>standard</code></th>
+<th><code>physical</code></th>
+<th><code>stress</code></th>
+<th>Manifest runner today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reach</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes (LATENCY and GAINS only; no object)</td>
+<td>yes (standard, medium)</td>
+</tr>
+<tr>
+<td>Grasp</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes (standard, medium)</td>
+</tr>
+<tr>
+<td>PickPlace</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes (standard, medium)</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td>yes</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>MobilePickPlace</td>
+<td>no (experimental, on no track)</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>On the physical and stress tracks there are no learned baselines: none exist and none are invented (<code>docs/benchmark/specification.md</code>, section 1). Every physical or stress result lists its <code>known_gaps</code>: grip force is not physically calibrated, the hand’s distal-finger coupling offset is read in degrees by this PhysX build, finger drives saturate during holds, and the mobile base is abstract.</p>
+<h2 id="limits-you-should-know-before-building-on-a-task">Limits you should know before building on a task</h2>
+<ul>
+<li><strong>v0.1 PickPlace is not physically executable.</strong> In the original dynamics <code>arm_lift</code> has no effective speed ceiling, and PickPlace success depends on that. Re-evaluated with the vendor 0.2 m/s limit, frozen policies do much worse; that is a transfer evaluation, not a baseline (<code>docs/release_v0.1.md</code>, section 4).</li>
+<li><strong>Standard-track <code>safe_success</code> is not rankable for PickPlace and Grasp</strong> at the medium tier, because the clearance rule is violated by most initial states before any motion. Reach has no table, so it does not apply there.</li>
+<li><strong>The torso is not driven by the policy.</strong> On the standard track it is held at its default, so reachable height is lower than the model’s own documentation once claimed; on the physical track the task sets it to 0.5 x <code>arm_lift</code>.</li>
+<li><strong>Reach’s reference checkpoint is an early one.</strong> The canonical Reach checkpoint is the peak of a curve that later declines, so quote it with the recorded curve (<code>configs/frozen_baselines.yaml</code>, <code>reach.also_measured</code>).</li>
+</ul>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="../quickstart/">Quickstart</a>: run <code>bin/hsrlab list</code>, then train and evaluate one family.</li>
+<li><a href="../overview/">Overview</a>: tracks, profiles and the gate vocabulary.</li>
+<li><a href="../../benchmark/">Benchmark page</a>: the evaluation protocol and how results are compared.</li>
+</ul></div> <nav class="pn" aria-label="Previous and next"> <a href="/docs/quickstart">← Quickstart</a> <a href="/docs/protocol-and-results">Protocol and results →</a> </nav> </article> </div> <script>
+    (function () {
+      var q = document.getElementById("dq"), res = document.getElementById("dres"), idx = null;
+      if (!q) return;
+      function load(cb) { if (idx) return cb(); fetch(q.dataset.index).then(function (r) { return r.json(); }).then(function (j) { idx = j; cb(); }).catch(function () { idx = []; cb(); }); }
+      q.addEventListener("input", function () {
+        var t = q.value.trim().toLowerCase();
+        if (t.length < 2) { res.hidden = true; res.innerHTML = ""; return; }
+        load(function () {
+          var words = t.split(/\s+/), hits = idx.map(function (d) {
+            var h = (d.title + " " + d.text).toLowerCase(), s = 0;
+            for (var k = 0; k < words.length; k++) { if (h.indexOf(words[k]) < 0) return null; s += (d.title.toLowerCase().indexOf(words[k]) >= 0 ? 5 : 1); }
+            var p = h.indexOf(words[0]); return { d: d, s: s, ex: d.text.substr(Math.max(0, p - 50), 120) };
+          }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 8);
+          res.innerHTML = hits.length ? hits.map(function (h) { var a = document.createElement("a"); a.href = h.d.url; a.textContent = h.d.title; var li = document.createElement("li"); li.appendChild(a); var s = document.createElement("small"); s.textContent = h.ex; li.appendChild(s); return li.outerHTML; }).join("") : "<li><small>No page matches.</small></li>";
+          res.hidden = false;
+        });
+      });
+    })();
+  </script> </main> <footer> <div class="wrap"> <div> <strong>HSRLab</strong><br> A Reproducible Learning Benchmark for the Toyota Human Support Robot.<br> <span class="label">Research infrastructure</span><br> <span class="label">Site content checked against v0.2-dev 280f606</span> </div> <div> <span class="label">Project</span> <ul> <li><a href="https://github.com/hsr-lab/hsrlab">Repository</a></li> <li><a href="/docs/overview">Documentation</a></li> <li><a href="/docs/faq-and-limits">Known limitations</a></li> <li><a href="/community">Contribute</a></li> </ul> </div> <div> <span class="label">Licence and contact</span> <ul> <li>Apache-2.0 (source code only; Toyota assets are not redistributed)</li> <li><a href="mailto:ranulfo@tohoku.ac.jp">ranulfo@tohoku.ac.jp</a></li> </ul> </div> </div> </footer> </body></html> 

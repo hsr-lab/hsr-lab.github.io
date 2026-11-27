@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protocol and results · Docs · HSRLab</title><meta name="description" content="How to run the two benchmark protocols, what the result classes mean, how to read a result as a metric vector, and what the leaderboard directory is."><meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14181c" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"><meta property="og:title" content="Protocol and results · Docs · HSRLab"><meta property="og:description" content="How to run the two benchmark protocols, what the result classes mean, how to read a result as a metric vector, and what the leaderboard directory is."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_slug_.DRPFg9tk.css">
+<style>.docs{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding-top:40px;padding-bottom:64px}.dnav{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:.9rem}.dnav input{width:100%;margin:6px 0 12px;padding:8px 10px;font:inherit;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}.dnav ul{list-style:none;margin:6px 0 16px;padding:0}.dnav li a{display:block;padding:4px 0 4px 10px;border-left:2px solid var(--rule);color:var(--ink-2);text-decoration:none}.dnav li a[aria-current]{border-color:var(--accent);color:var(--ink);font-weight:600}.dres{border:1px solid var(--rule);padding:6px 10px}.dres small{display:block;color:var(--ink-2)}.dbody{min-width:0;max-width:78ch}.dbody h1{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:8px 0 24px}.docprose h2{margin:40px 0 12px;font-size:1.3rem}.docprose h3{margin:28px 0 8px;font-size:1.05rem}.docprose pre{overflow-x:auto;padding:14px 16px;background:var(--paper-2);border:1px solid var(--rule);font:.82rem/1.5 var(--mono)}.docprose code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}.docprose pre code{overflow-wrap:normal}.docprose p,.docprose li{overflow-wrap:anywhere}.docprose td,.docprose th{overflow-wrap:normal;min-width:5.5rem;vertical-align:top}.docprose svg{max-width:100%;height:auto}.docprose img{max-width:100%}.docprose table{display:block;overflow-x:auto}.docprose .unv{color:var(--accent-ink);font:500 .7rem var(--mono)}.pn{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:16px;border-top:1px solid var(--rule)}@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr);gap:20px}.dnav{position:static;max-height:none}}
+</style></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="top"> <div class="wrap"> <a class="brand" href="/">HSR<b>Lab</b></a> <nav aria-label="Main"> <a href="/benchmark">Benchmark</a><a href="/tasks">Tasks</a><a href="/results">Results</a><a href="/reproducibility">Reproducibility</a><a href="/docs/overview" aria-current="page">Docs</a><a href="/community">Community</a> </nav> <a class="gh" href="https://github.com/hsr-lab/hsrlab">GitHub ↗</a> </div> </header> <main id="main"> <div class="wrap docs"> <aside class="dnav" aria-label="Documentation"> <label class="label" for="dq">Search the docs</label> <input id="dq" type="search" placeholder="e.g. calibrate, HSRX, reset stream" autocomplete="off" data-index="/docs/search.json"> <ul id="dres" class="dres" hidden></ul> <div class="grp"><span class="label">Start</span> <ul><li><a href="/docs/overview">Overview</a></li><li><a href="/docs/quickstart">Quickstart</a></li></ul> </div><div class="grp"><span class="label">Use</span> <ul><li><a href="/docs/tasks">Tasks</a></li><li><a href="/docs/protocol-and-results" aria-current="page">Protocol and results</a></li></ul> </div><div class="grp"><span class="label">Build</span> <ul><li><a href="/docs/make-things">Make things</a></li></ul> </div><div class="grp"><span class="label">Improve</span> <ul><li><a href="/docs/calibrate-and-deploy">Calibrate and deploy</a></li><li><a href="/docs/contributing">Contributing</a></li></ul> </div><div class="grp"><span class="label">Reference</span> <ul><li><a href="/docs/faq-and-limits">FAQ and limits</a></li></ul> </div> </aside> <article class="dbody"> <p class="label">Docs · written from the repository at v0.2-dev <span class="mono">280f606</span></p> <h1>Protocol and results</h1> <div class="prose docprose"><p>HSRLab has two evaluation protocols that never share a table, a set of result classes that say what a number is worth, and a <code>leaderboard/</code> directory that is a generated, experimental file listing. This page covers all four. It does not quote results: for numbers see the <a href="../../results/">Results page</a>.</p>
+<h3 id="contents">Contents</h3>
+<ul>
+<li>Two protocols, one command</li>
+<li>Running the v0.1 paper protocol</li>
+<li>Running the 0.2.0-dev manifest benchmark</li>
+<li>Result classes</li>
+<li>How to read a result</li>
+<li>The leaderboard directory</li>
+</ul>
+<h2 id="two-protocols-one-command">Two protocols, one command</h2>
+<p><code>bin/hsrlab benchmark</code> has two modes. Passing <code>--task</code> selects the manifest benchmark; leaving it out selects the v0.1 mode (<code>source/hsrlab/hsrlab/cli.py</code>, <code>main</code>).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>v0.1 paper-protocol mode</th>
+<th>manifest benchmark (0.2.0-dev)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>command</td>
+<td><code>bin/hsrlab benchmark --checkpoints &#x3C;yaml|dir></code></td>
+<td><code>bin/hsrlab benchmark --task &#x3C;Family> --checkpoint &#x3C;pt> ...</code></td>
+</tr>
+<tr>
+<td>protocol id</td>
+<td><code>paper-v0.1</code></td>
+<td><code>bench-0.2.0-dev</code></td>
+</tr>
+<tr>
+<td>what is evaluated</td>
+<td>your checkpoints on the task’s own reset stream</td>
+<td>a fixed scenario manifest of 100 initial states</td>
+</tr>
+<tr>
+<td>compared with</td>
+<td>the v0.1 figures in <code>configs/frozen_baselines.yaml</code></td>
+<td>other entries on the same identity</td>
+</tr>
+<tr>
+<td>status</td>
+<td>frozen with release v0.1</td>
+<td>draft, experimental</td>
+</tr>
+</tbody>
+</table>
+<p>Numbers from the two modes are never put in one table and never reconciled. A manifest result is a different measurement, not a corrected v0.1 figure.</p>
+<h2 id="running-the-v01-paper-protocol">Running the v0.1 paper protocol</h2>
+<p>The v0.1 protocol is the one used for the original benchmark numbers. Its constants are pinned in <code>configs/reference_platform.yaml</code> and in <code>source/hsrlab/hsrlab/evaluation/paper_protocol.py</code>:</p>
+<ul>
+<li>100 episodes, 16 parallel environments, evaluation seed 1000;</li>
+<li>the evaluation id of the family (the <code>-Play-</code> variant), never a training id;</li>
+<li>for PickPlace and MobilePickPlace the gripper decision is <strong>sampled</strong> from its Bernoulli head (<code>--stochastic_gripper</code>); for every other family it is deterministic;</li>
+<li>a clean git tree, on the reference machine whose software stack is pinned in <code>configs/reference_platform.yaml</code>.</li>
+</ul>
+<p><code>--num_envs</code> is part of the protocol. The 100 episodes are split across the parallel environments, so changing it changes which episodes are sampled (<code>docs/research_protocol.md</code>).</p>
+<p>Evaluate one checkpoint with the protocol enforced:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> evaluate</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> PickPlace</span><span style="color:#79B8FF"> --checkpoint</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">path/to/model_2999.p</span><span style="color:#E1E4E8">t</span><span style="color:#F97583">></span><span style="color:#79B8FF"> --protocol</span><span style="color:#9ECBFF"> paper-v0.1</span></span></code></pre>
+<p>Without <code>--protocol paper-v0.1</code>, <code>evaluate</code> still defaults to 100 / 16 / 1000 but only records the values. With it, the evaluator refuses any off-protocol run before the simulator starts: other episodes/envs/seed, an overridden success threshold, a training id, a missing or extra <code>--stochastic_gripper</code>, <code>--allow_dirty</code>, a dirty or unknown tree, untracked files under <code>source/</code>, <code>scripts/</code> or <code>configs/</code>, and any machine other than the reference one (<code>docs/benchmark_registry.md</code>, section 2.3). A result produced under it records <code>"protocol": "paper-v0.1"</code>.</p>
+<p>Compare several families against the v0.1 figures in one go:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#79B8FF"> --checkpoints</span><span style="color:#9ECBFF"> my_ckpts.yaml</span><span style="color:#79B8FF"> --dry-run</span><span style="color:#6A737D">   # print the plan, run nothing</span></span>
+<span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#79B8FF"> --checkpoints</span><span style="color:#9ECBFF"> my_ckpts.yaml</span></span></code></pre>
+<p><code>my_ckpts.yaml</code> maps a family to one checkpoint or a list (one per training seed):</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">Reach</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">logs/rsl_rl/hsr_reach/&#x3C;run>/model_150.pt</span></span>
+<span class="line"><span style="color:#85E89D">PickPlace</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">&#x3C;run>_s42/model_2999.pt</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">&#x3C;run>_s43/model_2999.pt</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">&#x3C;run>_s44/model_2999.pt</span><span style="color:#E1E4E8">]</span></span></code></pre>
+<p><code>scripts/hsrlab_benchmark.py</code> accepts <code>--paper-protocol</code> to also enforce <code>paper-v0.1</code>. It then prints four blocks: your numbers next to the reference, a reference-platform match, a robot-profile match, and a benchmark class (<code>canonical</code>, <code>unverified platform</code>, <code>transfer</code> or <code>physical-profile</code>). A platform mismatch makes a result unverified. It does not make it wrong, and it does not make it equivalent: HSRLab claims bit-reproducibility on the reference machine only, and contact-rich tasks are only statistically comparable across machines (<code>docs/cross_machine_reproducibility.md</code>).</p>
+<p>Reporting minimums from <code>docs/research_protocol.md</code>:</p>
+<ul>
+<li>at least 3 training seeds, and the sample SD across seeds (never a standard error);</li>
+<li>the plant and the gripper decision stated next to every number;</li>
+<li>for PickPlace and MobilePickPlace, <code>still_placed</code> reported beside <code>success</code>.</li>
+</ul>
+<h2 id="running-the-020-dev-manifest-benchmark">Running the 0.2.0-dev manifest benchmark</h2>
+<p>The manifest benchmark scores a checkpoint on a committed set of 100 scenarios under protocol <code>bench-0.2.0-dev</code>: 16 environments, environment seed 1000, observation noise off, curricula frozen, the gripper sampled if (and only if) the policy’s gripper head is a Bernoulli distribution. Its full guide is <code>docs/benchmark/quickstart.md</code>; the normative text is <code>docs/benchmark/specification.md</code>.</p>
+<p><strong>What runs today.</strong> PickPlace, Reach and Grasp, standard track, medium tier. Any other family, track or tier exits with code 3 and “no manifest runner yet (not implemented)”. The manifests are <code>benchmark_sets/pickplace_medium_100.json</code>, <code>benchmark_sets/reach_medium_100.json</code> and <code>benchmark_sets/grasp_medium_100.json</code>, each with a frozen scenario-floor file (<code>*.floor.json</code>).</p>
+<p><strong>What it accepts.</strong> One kind of learned policy: an rsl_rl <code>OnPolicyRunner</code> checkpoint whose networks match the agent registered for the family’s standard evaluation id. Other frameworks and external scripted controllers are not supported yet. Check a checkpoint before a long run:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> compat</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> PickPlace</span><span style="color:#79B8FF"> --fidelity</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#79B8FF"> --checkpoint</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">model.p</span><span style="color:#E1E4E8">t</span><span style="color:#F97583">></span></span></code></pre>
+<p><strong>Run it.</strong> An entry needs at least 3 training seeds (at least 5 for a between-algorithm safe_success claim). Train with <code>--run_name s&#x3C;N></code> so the seed can be read from the path:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> train</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> PickPlace</span><span style="color:#79B8FF"> --fidelity</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#79B8FF"> --seed</span><span style="color:#79B8FF"> 42</span><span style="color:#79B8FF"> --run_name</span><span style="color:#9ECBFF"> s42</span><span style="color:#79B8FF"> --headless</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> benchmark</span><span style="color:#79B8FF"> --task</span><span style="color:#9ECBFF"> PickPlace</span><span style="color:#79B8FF"> --track</span><span style="color:#9ECBFF"> standard</span><span style="color:#79B8FF"> --difficulty</span><span style="color:#9ECBFF"> medium</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --checkpoint</span><span style="color:#9ECBFF"> logs/rsl_rl/hsr_pickplace/</span><span style="color:#F97583">&#x3C;</span><span style="color:#9ECBFF">ru</span><span style="color:#E1E4E8">n</span><span style="color:#F97583">></span><span style="color:#9ECBFF">_s42/model_2999.pt</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --checkpoint</span><span style="color:#9ECBFF"> logs/rsl_rl/hsr_pickplace/</span><span style="color:#F97583">&#x3C;</span><span style="color:#9ECBFF">ru</span><span style="color:#E1E4E8">n</span><span style="color:#F97583">></span><span style="color:#9ECBFF">_s43/model_2999.pt</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --checkpoint</span><span style="color:#9ECBFF"> logs/rsl_rl/hsr_pickplace/</span><span style="color:#F97583">&#x3C;</span><span style="color:#9ECBFF">ru</span><span style="color:#E1E4E8">n</span><span style="color:#F97583">></span><span style="color:#9ECBFF">_s44/model_2999.pt</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --method</span><span style="color:#9ECBFF"> "My method"</span><span style="color:#79B8FF"> --selection-rule</span><span style="color:#9ECBFF"> "final iteration of each seed"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">    --out</span><span style="color:#9ECBFF"> outputs/bench/my_method_pickplace_standard_medium.json</span></span></code></pre>
+<p>Useful flags (from <code>source/hsrlab/hsrlab/benchmark/cli_bench.py</code>):</p>
+<ul>
+<li><code>--dry-run</code> checks every input and prints the exact per-seed commands without starting the simulator. It fails on a missing checkpoint, fewer than 3 seeds, an undeterminable or duplicate seed, or a user submission without <code>--selection-rule</code>.</li>
+<li><code>--scripted</code> runs the track’s built-in scripted reference instead of checkpoints.</li>
+<li><code>--checkpoint seeds.yaml</code> takes a YAML <code>{training_seed: path}</code> mapping instead of repeated flags.</li>
+<li><code>--resume</code> reuses per-seed run records after re-checking each checkpoint’s sha256; <code>--runs-dir</code> moves them (not into <code>leaderboard/</code>).</li>
+<li><code>--entry-type baseline|user-submission</code> defaults to <code>baseline</code> only when every checkpoint is a frozen v0.1 checkpoint. <code>--selection-rule</code> is required for a user submission, and you must say if you selected on the public manifest.</li>
+</ul>
+<p>The command writes one result file per entry, validates it, and prints a summary. Runs refuse a checkout with uncommitted changes to tracked files; write outputs under <code>outputs/</code>, which is git-ignored. Validate any file again with:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">bin/hsrlab</span><span style="color:#9ECBFF"> validate-result</span><span style="color:#9ECBFF"> outputs/bench/my_method_pickplace_standard_medium.json</span></span></code></pre>
+<p>Validation recomputes every per-episode metric from the per-episode evidence and every aggregate from the rows. A valid file is internally consistent. It does not prove the file is authentic: provenance (host, software versions, checkpoint) is self-reported.</p>
+<h2 id="result-classes">Result classes</h2>
+<p>Two different vocabularies exist, and they are not mixed.</p>
+<p><strong>v0.1 classes</strong> (<code>docs/benchmark_registry.md</code>, section 6). Every recorded v0.1 number has exactly one:</p>
+<table>
+<thead>
+<tr>
+<th>class</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>canonical</code></td>
+<td>the task’s benchmark figure for its evaluation id; one per family</td>
+</tr>
+<tr>
+<td><code>ablation</code></td>
+<td>a measured variant: quotable, never as the headline</td>
+</tr>
+<tr>
+<td><code>historical</code></td>
+<td>measured and kept, not the current figure: pre-reset-fix records, superseded figures, every figure from an earlier plant variant (v1)</td>
+</tr>
+<tr>
+<td><code>physical-fidelity-only</code></td>
+<td>figures from the later plant variant (v2): the plant for physical-fidelity claims, never a task headline</td>
+</tr>
+<tr>
+<td><code>abstract-only</code></td>
+<td>measured on an abstraction no physical claim may rest on, such as the abstract planar base of MobilePickPlace V1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>0.2.0-dev classes</strong> (<code>docs/benchmark/specification.md</code>, section 9). Every result under the new specification has <code>result_class = experimental-v0.2-dev</code>. The v0.1 classes are read from the frozen record and are never assigned by the manifest tooling. Alongside it a result carries:</p>
+<ul>
+<li><code>entry_type</code>: <code>baseline</code> (sha256 in the frozen registry), <code>scripted-reference</code> or <code>user-submission</code>;</li>
+<li><code>platform_status</code>: <code>reference-platform</code>, <code>verified-secondary-platform</code> or <code>unverified-platform</code> (reported, never rejected);</li>
+<li><code>transfer</code>: whether the training profile differs from the evaluation profile.</li>
+</ul>
+<p>A result you run yourself is <code>unverified-platform</code>. It becomes <code>reference-platform</code> only when the maintainers re-run your submitted checkpoints on the reference platform.</p>
+<h2 id="how-to-read-a-result">How to read a result</h2>
+<p><strong>There is no composite score.</strong> Every result is a metric vector. The specification forbids aggregating, among others (section 10): success with safe_success or still_placed; different tracks, profiles, gripper decisions, benchmark versions or manifests; efficiency metrics into a score; scripted references with learned entries; and episodes pooled across seeds as if they measured algorithm uncertainty.</p>
+<p><strong>The unit of analysis is the training seed.</strong> The leaderboard shows mean ± sample SD (n-1) across seeds with every per-seed value. A deterministic scripted reference has n = 1 and no SD.</p>
+<p>The reported vector, per family:</p>
+<table>
+<thead>
+<tr>
+<th>metric</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>success</code></td>
+<td>the family’s own success criterion; the primary metric</td>
+</tr>
+<tr>
+<td><code>still_placed</code></td>
+<td>PickPlace: success and the object still inside the placement tolerance at the last step; always quoted beside success</td>
+</tr>
+<tr>
+<td><code>final_position_error_m</code></td>
+<td>Reach</td>
+</tr>
+<tr>
+<td><code>held_at_end</code></td>
+<td>Grasp: object still held above the lift height at the last step</td>
+</tr>
+<tr>
+<td><code>completion_time_s</code></td>
+<td>from the step of success; summarised as a median with failures censored at the episode length, never a plain mean. <code>≥</code> marks a censored lower bound</td>
+</tr>
+<tr>
+<td><code>safe_success</code></td>
+<td>success and no V1 (undesired table contact) and no V2 (clearance below 10 mm); provisional while the safety thresholds are provisional</td>
+</tr>
+<tr>
+<td><code>vendor_limit_exceedance</code> (V3), <code>vendor_limit_success</code></td>
+<td>arm speed against the vendor limit. On the standard track V3 is reported but never part of safe_success, because that plant does not enforce the vendor arm-lift limit</td>
+</tr>
+<tr>
+<td>motion-efficiency metrics</td>
+<td>joint travel, path length, command variation: descriptive, never weighted</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>not_rankable</code>.</strong> Every manifest has a scenario floor: the share of starts that already violate a safety component before any policy acts. If that unavoidable rate exceeds 0.20 for a component, that component is structurally non-discriminative, <code>safe_success</code> is set to null and its status is <code>not_rankable</code>. It is then absent from every ranking column, while the raw V1/V2 rates, the per-episode flags and the floor stay visible. The rule is computed once, from the hold-policy run, when the manifest is admitted. It never uses an entry’s outcomes, and a non-discriminative component is never fixed by moving a threshold or a frozen reset pose. The statuses are <code>evaluated</code>, <code>not_rankable</code> and <code>not_applicable</code> (for example Reach on the standard track, which has no table). For which manifests are currently not rankable, see the Results page.</p>
+<p><strong>Version rules.</strong> Results are comparable only with equal benchmark <code>major.minor</code>, equal manifest sha256 and equal safety-thresholds sha256. A change to a task id’s observations, actions, success criterion, terminations, reset distribution, task-relevant physics or evaluation distribution gives it a new <code>-v&#x3C;N></code>. Learner-side changes (rewards, hyper-parameters, network, curricula the evaluator strips) never do (<code>docs/benchmark_registry.md</code>, section 2.2).</p>
+<h2 id="the-leaderboard-directory">The leaderboard directory</h2>
+<p><code>leaderboard/</code> is not a live service. It is a directory in the repository:</p>
+<ul>
+<li><code>leaderboard/README.md</code> is a <strong>generated Markdown file</strong>. It is produced by <code>scripts/build_leaderboard.py</code> from the validated result files in <code>leaderboard/submissions/</code> and must not be edited by hand. It is labelled benchmark 0.2.0-dev, EXPERIMENTAL.</li>
+<li><code>leaderboard/submissions/</code> holds one JSON result file per entry. At the pinned revision it contains six files: a PPO baseline and a scripted reference for each of PickPlace, Reach and Grasp (<code>*_standard_medium.json</code>).</li>
+<li>There is no website, server or automatic ranking behind it. Entries appear when a maintainer merges a file and regenerates the README.</li>
+</ul>
+<p>How a submission is made (<code>leaderboard/submissions/README.md</code>):</p>
+<ol>
+<li>Produce the result with <code>bin/hsrlab benchmark --task ...</code> as above.</li>
+<li>Run <code>bin/hsrlab validate-result</code> on it; it must pass with no errors. Warnings are expected today: <code>W-THRESHOLDS</code> (safety thresholds provisional), <code>W-PLATFORM</code> (not run on the reference platform), <code>W-SEEDS</code> (fewer than 5 seeds, for families whose safe_success has violation components).</li>
+<li>Open a pull request adding the unmodified file to <code>leaderboard/submissions/</code>. State the algorithm, the checkpoint-selection rule, the training condition and where the checkpoints can be obtained (by sha256).</li>
+<li>Preview locally without touching the committed file: <code>python3 scripts/build_leaderboard.py --out outputs/leaderboard_preview.md</code>. Without <code>--out</code> the script overwrites <code>leaderboard/README.md</code>.</li>
+</ol>
+<p>Table rules: one section per family and track, one table per comparable identity, families never pooled, only reference-platform results in the main table, other platforms listed separately, scripted references shown but never ranked with learned entries.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="../../reproducibility/">Reproducibility</a> for what reproduces bit-for-bit, on which machine, and what does not.</li>
+<li><a href="../../results/">Results</a> for the recorded numbers and their classes.</li>
+<li><a href="../make-things/">Make things</a> for adding a task, a baseline, a robot profile or a simulator backend.</li>
+</ul></div> <nav class="pn" aria-label="Previous and next"> <a href="/docs/tasks">← Tasks</a> <a href="/docs/make-things">Make things →</a> </nav> </article> </div> <script>
+    (function () {
+      var q = document.getElementById("dq"), res = document.getElementById("dres"), idx = null;
+      if (!q) return;
+      function load(cb) { if (idx) return cb(); fetch(q.dataset.index).then(function (r) { return r.json(); }).then(function (j) { idx = j; cb(); }).catch(function () { idx = []; cb(); }); }
+      q.addEventListener("input", function () {
+        var t = q.value.trim().toLowerCase();
+        if (t.length < 2) { res.hidden = true; res.innerHTML = ""; return; }
+        load(function () {
+          var words = t.split(/\s+/), hits = idx.map(function (d) {
+            var h = (d.title + " " + d.text).toLowerCase(), s = 0;
+            for (var k = 0; k < words.length; k++) { if (h.indexOf(words[k]) < 0) return null; s += (d.title.toLowerCase().indexOf(words[k]) >= 0 ? 5 : 1); }
+            var p = h.indexOf(words[0]); return { d: d, s: s, ex: d.text.substr(Math.max(0, p - 50), 120) };
+          }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 8);
+          res.innerHTML = hits.length ? hits.map(function (h) { var a = document.createElement("a"); a.href = h.d.url; a.textContent = h.d.title; var li = document.createElement("li"); li.appendChild(a); var s = document.createElement("small"); s.textContent = h.ex; li.appendChild(s); return li.outerHTML; }).join("") : "<li><small>No page matches.</small></li>";
+          res.hidden = false;
+        });
+      });
+    })();
+  </script> </main> <footer> <div class="wrap"> <div> <strong>HSRLab</strong><br> A Reproducible Learning Benchmark for the Toyota Human Support Robot.<br> <span class="label">Research infrastructure</span><br> <span class="label">Site content checked against v0.2-dev 280f606</span> </div> <div> <span class="label">Project</span> <ul> <li><a href="https://github.com/hsr-lab/hsrlab">Repository</a></li> <li><a href="/docs/overview">Documentation</a></li> <li><a href="/docs/faq-and-limits">Known limitations</a></li> <li><a href="/community">Contribute</a></li> </ul> </div> <div> <span class="label">Licence and contact</span> <ul> <li>Apache-2.0 (source code only; Toyota assets are not redistributed)</li> <li><a href="mailto:ranulfo@tohoku.ac.jp">ranulfo@tohoku.ac.jp</a></li> </ul> </div> </div> </footer> </body></html> 
